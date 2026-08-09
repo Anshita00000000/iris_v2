@@ -17,7 +17,15 @@ list for the new schedule_followup_at tool. Nothing else in the template changes
 Phase 4 replaces <booking> entirely (real appointment tools now exist -- the old "no live
 calendar" text would actively cause the agent to deflect despite having real slots) and appends
 two more <tool_usage> lines for get_appointment_details/create_booking.
+
+PROMPT_VERSION: bumped manually whenever this file's prompt TEXT changes (not when Python code
+around it changes). Stamped on every session at creation (see routing.py) so judge results can be
+attributed to a specific prompt version -- without this, a before/after comparison after any future
+prompt edit is meaningless, since you can't tell which sessions ran under which text. Small to add
+now, genuinely painful to retrofit once judged sessions exist without it.
 """
+
+PROMPT_VERSION = "4.0.0"
 
 _TEMPLATE = """<system_prompt>
 

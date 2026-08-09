@@ -261,6 +261,7 @@ def send_turn(lead_id, clinic_id, user_text=None, db_path=None, now=None):
             store.save_lead(conn, lead)
 
         store.append_message(session, "assistant", reply_text, now=now.isoformat())
+        store.update_derived_fields(session, now, tool_calls)
         store.save_session(conn, session)
 
         _log_turn(

@@ -131,5 +131,6 @@ def send_followup(conn, session_id, tier, tier_reason, now):
     if tier == triggers.TIER_STATED:
         session["stated_followup_at"] = None
         session["stated_followup_reason"] = None
+    store.update_derived_fields(session, now, tool_calls)
     store.save_session(conn, session)
     return {"reply": reply_text, "tool_calls": tool_calls}
