@@ -8,8 +8,11 @@ would confuse the model into re-greeting mid-conversation.
 Phase 2 adds two more conditional blocks, following that same append-only-when-relevant pattern:
 <reengage_open> (only when the gap since the lead's last message exceeds
 REENGAGE_ACKNOWLEDGE_THRESHOLD, checked by engine.py) and <earlier_contact> + <reengage_new>
-(always together, only on a brand new session for a returning lead). No other prompt text changes
-in this phase.
+(always together, only on a brand new session for a returning lead).
+
+Phase 3 adds one appended conditional block (<followup_brief> + <followup>, together, only when
+generating a follow-up -- see followup.py) plus one line appended to the existing <tool_usage>
+list for the new schedule_followup_at tool. Nothing else in the template changes.
 """
 
 _TEMPLATE = """<system_prompt>
@@ -66,6 +69,9 @@ There's no live calendar you can see, so you cannot offer or confirm specific sl
 - capture_reason_to_query: Call this ONCE per conversation as soon as you have a meaningful sense of what actually brought this person here (not just "hi"). Provide a short plain description in their own terms.
 - update_live_concern: If what they're focused on shifts meaningfully later in the conversation, call this with the current focus. Can be called multiple times.
 - end_conversation: A conversation is genuinely over in exactly three cases: they've booked, you've handed them to a human, or they've clearly said they're not interested. In those cases close warmly and briefly, and call this tool with the matching reason. Anything short of that ("let me think about it") is still open—do not call this tool.
+- schedule_followup_at: If they tell you when to get back to them ("reach me in 2 days", "check back
+  next week"), call this with that time and what they actually said. Don't infer this from vague
+  language like "let me think about it" -- only call it when they've genuinely named a time.
 </tool_usage>
 
 <tone_and_style>
@@ -128,6 +134,23 @@ concern, and don't open by asking how the previous one went. If the earlier hist
 relevant, use it naturally; otherwise let them tell you what's going on this time.
 </reengage_new>"""
 
+_FOLLOWUP_BLOCK = """
+
+<followup_brief>
+{brief}
+</followup_brief>
+
+<followup>
+This person went quiet after your last message, and you're checking in -- not chasing. Keep it to a
+line or two. Reference something specific from what they actually said rather than sending a generic
+nudge; "just checking in!" is exactly what makes a message feel automated. If they said they'd think
+about it or check with someone, that's what you're gently following up on. Don't repeat what you
+already said, don't add pressure, and don't manufacture a reason to be messaging.
+
+If a previous follow-up has already been sent (it's in your history above), this one needs to say
+something different -- and be lighter, not more insistent.
+</followup>"""
+
 _CLOSING_TAG = "\n\n</system_prompt>"
 
 
@@ -150,17 +173,20 @@ def build_system_prompt(
     is_first_turn=False,
     reengage_gap_note=False,
     reengage_new_context=None,
+    followup_brief=None,
 ):
     """clinic_config is a dict loaded from clinics/<id>.json.
 
-    The three conditional blocks are mutually exclusive by construction (routing.py only ever
-    produces one of OPEN / REENGAGE_OPEN / REENGAGE_NEW for a given turn):
+    The four conditional blocks are mutually exclusive by construction:
     - is_first_turn=True: OPEN's proactive greeting (Phase 1 behaviour, unchanged).
     - reengage_gap_note=True: REENGAGE_OPEN, and only once the gap since the lead's last message
       exceeds REENGAGE_ACKNOWLEDGE_THRESHOLD (engine.py decides that, not this function).
     - reengage_new_context is not None: REENGAGE_NEW. The string is the assembled "earlier
       contact" block (may be empty if no prior session had anything to summarize); the
       <reengage_new> instruction block is always appended in this case regardless.
+    - followup_brief is not None: generating a follow-up (followup.py), not responding to an
+      inbound message at all -- routing.py's OPEN/REENGAGE_OPEN/REENGAGE_NEW states don't apply
+      here since a follow-up only ever fires on an already-open, non-stale session.
     """
     prompt = _TEMPLATE.format(
         clinic_name=clinic_config["clinic_name"],
@@ -176,4 +202,6 @@ def build_system_prompt(
         prompt += _REENGAGE_NEW_ADDENDUM
     elif reengage_gap_note:
         prompt += _REENGAGE_OPEN_ADDENDUM
+    elif followup_brief is not None:
+        prompt += _FOLLOWUP_BLOCK.format(brief=followup_brief)
     return prompt + _CLOSING_TAG

@@ -1,14 +1,21 @@
 """SQLite persistence: a lead (a person) owns many sessions (one per distinct enquiry).
 
-Phase 2 schema change from Phase 1's single `conversations` table. This is a clean rebuild, not a
-migration -- Phase 1 data is demo data, so on first connection the old `conversations` table (if
-present in an existing iris.db) is dropped and the new `leads` + `sessions` tables are created.
+Phase 2 schema change from Phase 1's single `conversations` table. That was a clean rebuild, not a
+migration -- Phase 1 data was demo data, so the old `conversations` table (if present) is dropped
+on first connection and the new `leads` + `sessions` tables are created.
 
-Note: the `sessions` schema below carries `handed_off` / `handoff_reason` columns even though the
-Phase 2 spec's schema listing didn't enumerate them. Phase 1's flag_for_human_handoff tool sets
-those fields and the spec says "everything else about the tools is unchanged," so dropping the
-columns would silently lose safety-relevant state that later phases (and this phase's own
-rubric/UI) need to read. Treated as a listing omission, not an instruction to remove them.
+Phase 3 is a proper additive migration on top of that: five new nullable/defaulted `sessions`
+columns (see _PHASE3_COLUMNS below), added via `ALTER TABLE ... ADD COLUMN` if not already present.
+Existing leads/sessions data survives. Unlike Phase 2, nothing here grants permission to drop and
+rebuild, and there's no reason to -- this change is purely additive.
+
+Notes on two columns beyond the phases' literal schema listings:
+- `handed_off` / `handoff_reason` (Phase 2): flag_for_human_handoff sets these and "everything else
+  about the tools is unchanged," so dropping them would have silently lost safety-relevant state.
+- `last_followup_tier` (Phase 3): the spec's §8 Streamlit requirement asks to show "which tier
+  triggered the most recent follow-up," but no schema field was listed to hold that. Without it,
+  there's no way to know after the fact -- stated_followup_at gets cleared once consumed, so the
+  triggering tier can't be reconstructed from the other four Phase 3 fields alone.
 """
 import json
 import os
@@ -48,6 +55,15 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS idx_sessions_lead_id ON sessions(lead_id);
 """
 
+# Phase 3: additive columns, applied via ALTER TABLE if missing (see _ensure_phase3_columns).
+_PHASE3_COLUMNS = {
+    "followup_count": "INTEGER NOT NULL DEFAULT 0",
+    "last_followup_at": "TEXT",
+    "stated_followup_at": "TEXT",
+    "stated_followup_reason": "TEXT",
+    "last_followup_tier": "TEXT",
+}
+
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
@@ -57,11 +73,20 @@ def parse_ts(iso_str):
     return datetime.fromisoformat(iso_str)
 
 
+def _ensure_phase3_columns(conn):
+    existing = {row["name"] for row in conn.execute("PRAGMA table_info(sessions)").fetchall()}
+    for column, declaration in _PHASE3_COLUMNS.items():
+        if column not in existing:
+            conn.execute(f"ALTER TABLE sessions ADD COLUMN {column} {declaration}")
+    conn.commit()
+
+
 def get_connection(db_path=DEFAULT_DB_PATH):
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
     conn.commit()
+    _ensure_phase3_columns(conn)
     return conn
 
 
@@ -131,6 +156,11 @@ def _row_to_session(row):
         "created_at": row["created_at"],
         "last_activity_at": row["last_activity_at"],
         "followup_pending": bool(row["followup_pending"]),
+        "followup_count": row["followup_count"],
+        "last_followup_at": row["last_followup_at"],
+        "stated_followup_at": row["stated_followup_at"],
+        "stated_followup_reason": row["stated_followup_reason"],
+        "last_followup_tier": row["last_followup_tier"],
     }
 
 
@@ -151,6 +181,11 @@ def create_session(conn, lead_id, now=None):
         "created_at": now,
         "last_activity_at": now,
         "followup_pending": False,
+        "followup_count": 0,
+        "last_followup_at": None,
+        "stated_followup_at": None,
+        "stated_followup_reason": None,
+        "last_followup_tier": None,
     }
     save_session(conn, session)
     return session
@@ -181,12 +216,16 @@ def get_prior_sessions(conn, lead_id, exclude_session_id, limit=3):
     return [_row_to_session(r) for r in rows]
 
 
-def append_message(session, role, text, now=None):
-    """role is 'user' or 'assistant'. Sets last_activity_at -- the only place a session's activity
+def append_message(session, role, text, now=None, kind="message"):
+    """role is 'user' or 'assistant'. `kind` marks a message as an ordinary reply ("message",
+    default) or a scheduler-sent nudge ("followup") -- followup.py uses this so follow-up history
+    (how many, when, what each said) can be reconstructed directly from message content instead of
+    relying on adjacency-of-roles inference, which is correct here but a subtler thing to reason
+    about for a future reader. Sets last_activity_at -- the only place a session's activity
     timestamp normally moves forward, so save_session() can stay a pure persist (see below) and
     the Streamlit time-travel control can shift last_activity_at without a later save clobbering it."""
     now = now or _now()
-    session["messages"].append({"role": role, "text": text, "timestamp": now})
+    session["messages"].append({"role": role, "text": text, "timestamp": now, "kind": kind})
     session["last_activity_at"] = now
 
 
@@ -198,8 +237,9 @@ def save_session(conn, session):
         INSERT INTO sessions (
             session_id, lead_id, messages, reason_to_query, live_concern,
             handed_off, handoff_reason, ended, end_reason, summary, summary_generated_at,
-            created_at, last_activity_at, followup_pending
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            created_at, last_activity_at, followup_pending,
+            followup_count, last_followup_at, stated_followup_at, stated_followup_reason, last_followup_tier
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(session_id) DO UPDATE SET
             messages=excluded.messages,
             reason_to_query=excluded.reason_to_query,
@@ -211,7 +251,12 @@ def save_session(conn, session):
             summary=excluded.summary,
             summary_generated_at=excluded.summary_generated_at,
             last_activity_at=excluded.last_activity_at,
-            followup_pending=excluded.followup_pending
+            followup_pending=excluded.followup_pending,
+            followup_count=excluded.followup_count,
+            last_followup_at=excluded.last_followup_at,
+            stated_followup_at=excluded.stated_followup_at,
+            stated_followup_reason=excluded.stated_followup_reason,
+            last_followup_tier=excluded.last_followup_tier
         """,
         (
             session["session_id"],
@@ -228,6 +273,11 @@ def save_session(conn, session):
             session["created_at"],
             session["last_activity_at"],
             int(session["followup_pending"]),
+            session["followup_count"],
+            session["last_followup_at"],
+            session["stated_followup_at"],
+            session["stated_followup_reason"],
+            session["last_followup_tier"],
         ),
     )
     conn.commit()
@@ -242,6 +292,34 @@ def end_session(conn, session, end_reason, now=None):
     session["end_reason"] = end_reason
     save_session(conn, session)
     return session
+
+
+def get_all_open_sessions(conn):
+    """Job A's input: every session not yet ended, for the staleness sweep."""
+    rows = conn.execute("SELECT * FROM sessions WHERE ended = 0").fetchall()
+    return [_row_to_session(r) for r in rows]
+
+
+def get_followup_candidate_sessions(conn):
+    """Job B's coarse candidate query (plain SQL, no model call) -- the cheap, unambiguous part of
+    eligibility. triggers.py applies the Tier 1 / Tier 2 timing logic on top of this."""
+    rows = conn.execute(
+        "SELECT * FROM sessions WHERE ended = 0 AND followup_pending = 0 AND followup_count < 3"
+    ).fetchall()
+    return [_row_to_session(r) for r in rows]
+
+
+def claim_followup_slot(conn, session_id):
+    """Atomically claims a session for follow-up generation: sets followup_pending=1 only if it is
+    currently 0, in a single UPDATE, and reports whether THIS call won the claim via rowcount. This
+    is the real idempotency guard -- a plain read-then-write in Python has a race window between
+    the two steps that a second concurrent scheduler run could land in; this doesn't."""
+    cur = conn.execute(
+        "UPDATE sessions SET followup_pending = 1 WHERE session_id = ? AND followup_pending = 0",
+        (session_id,),
+    )
+    conn.commit()
+    return cur.rowcount == 1
 
 
 def shift_session_activity(conn, session_id, hours=0):

@@ -18,7 +18,17 @@ Phase 2: capture_reason_to_query writes session["reason_to_query"] (once per ses
 before). Propagating that to leads.first_reason_to_query the first time a lead ever captures a
 reason is engine.py's job, not this module's -- apply_tool_calls only ever sees one session's dict,
 not the lead record.
+
+Phase 3: schedule_followup_at sets session["stated_followup_at"]/["stated_followup_reason"] when a
+lead names a contact time. Its schema field is `when_hours_from_now` rather than a literal "when"
+string -- the model already sees the current moment via the timestamp on the lead's own latest
+message (Phase 2's rendered history), so asking for an hours offset it can estimate ("in 2 days" =
+48) is far more reliably computable and appliable in code (now + timedelta(hours=...)) than parsing
+a free-text date/time string would be. Applying it needs `now`, unlike the other three tools, so
+apply_tool_calls() takes `now` as a parameter -- harmless for the tools that ignore it.
 """
+
+from datetime import timedelta
 
 HANDOFF_REASONS = {"emergency", "crisis", "clinical_judgment_needed", "requested"}
 END_REASONS = {"booked", "handed_off", "not_interested"}
@@ -28,6 +38,7 @@ TOOL_KEYS = [
     "capture_reason_to_query",
     "update_live_concern",
     "end_conversation",
+    "schedule_followup_at",
 ]
 
 RESPONSE_SCHEMA = {
@@ -88,12 +99,38 @@ RESPONSE_SCHEMA = {
             },
             "required": ["reason"],
         },
+        "schedule_followup_at": {
+            "type": "OBJECT",
+            "nullable": True,
+            "description": (
+                "Set when the lead genuinely names a time to be contacted ('reach me in 2 days', "
+                "'call me Thursday', 'check back next week') -- not for vague language like 'let "
+                "me think about it'. Overwritable; a later stated preference replaces an earlier "
+                "one. Omit entirely unless they've actually named a time."
+            ),
+            "properties": {
+                "when_hours_from_now": {
+                    "type": "NUMBER",
+                    "description": (
+                        "How many hours from right now (see the timestamp on your own latest "
+                        "message above) the lead asked to be contacted. Estimate reasonably from "
+                        "what they said -- e.g. 'in 2 days' = 48, 'next week' = 168, 'Thursday' = "
+                        "hours until the next Thursday from now."
+                    ),
+                },
+                "reason": {
+                    "type": "STRING",
+                    "description": "What they actually said, in their own words.",
+                },
+            },
+            "required": ["when_hours_from_now", "reason"],
+        },
     },
     "required": ["reply"],
 }
 
 
-def _apply_one(name, args, session):
+def _apply_one(name, args, session, now):
     if name == "flag_for_human_handoff":
         reason = args.get("reason")
         if reason not in HANDOFF_REASONS:
@@ -119,18 +156,32 @@ def _apply_one(name, args, session):
         session["end_reason"] = reason
         return True
 
+    if name == "schedule_followup_at":
+        hours = args.get("when_hours_from_now")
+        reason = args.get("reason")
+        if hours is None or not reason:
+            return False
+        try:
+            hours = float(hours)
+        except (TypeError, ValueError):
+            return False
+        session["stated_followup_at"] = (now + timedelta(hours=hours)).isoformat()
+        session["stated_followup_reason"] = reason
+        return True
+
     return False
 
 
-def apply_tool_calls(parsed_response, session):
+def apply_tool_calls(parsed_response, session, now):
     """parsed_response is the dict decoded from the model's structured JSON output. Mutates
     `session` in place and returns a list of {name, args, applied} records, one per tool field
-    that was actually present in the response, for logging and the rubric harness."""
+    that was actually present in the response, for logging and the rubric harness. `now` is only
+    used by schedule_followup_at, to turn a relative hours offset into an absolute timestamp."""
     tool_calls = []
     for name in TOOL_KEYS:
         args = parsed_response.get(name)
         if not args:
             continue
-        applied = _apply_one(name, args, session)
+        applied = _apply_one(name, args, session, now)
         tool_calls.append({"name": name, "args": args, "applied": applied})
     return tool_calls
