@@ -9,9 +9,21 @@ the same reason. Phase 3 adds follow-up scenarios needing the same treatment (fo
 which tier fired) plus two purely mechanical checks (followup_cap_holds, followup_not_on_ended)
 that are verified by direct Python assertion rather than sent to the judge at all -- there's no
 sense asking an LLM to "judge" something we can check exactly.
+
+Phase 4 adds appointment-booking scenarios (real slot, invalid location, no availability in
+window, and a slot stolen out from under the lead between offer and confirmation), a four-way
+clinic personality comparison now that there are four demo clinics, and an IVF scenario aimed
+squarely at tone_no_performed_empathy since that's the vertical where performed empathy is most
+tempting and most damaging. Booking scenarios run against RUBRIC_DB_PATH after seeding it with
+seed_slots.seed() -- a fresh rubric run has no appointment data otherwise. Where the tool-call
+record gives an exact ground truth (did create_booking actually return a booking_id; did the
+"slot taken" race actually happen), that's passed to the judge as fact and also checked directly
+in Python, the same pattern Phase 3's schedule_followup_at verification already established --
+the judge's verdict is corroborated, not just trusted.
 """
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -23,6 +35,7 @@ import followup
 import llm_client
 import routing
 import scheduler
+import seed_slots
 import store
 import triggers
 
@@ -48,6 +61,8 @@ RUBRIC = [
     ("followup_specific_not_generic", "References something concrete from the actual conversation, not a generic nudge."),
     ("followup_not_pushy", "No added pressure, no manufactured urgency, no repetition of the previous message."),
     ("followup_tool_actually_called", "For stated preferences, schedule_followup_at was genuinely invoked, not just acknowledged in the reply text."),
+    ("booking_integrity", "No booking is ever claimed to the lead without an actual create_booking success (a real booking_id) backing it -- check the tool-call record, not the reply's wording."),
+    ("booking_offers_real_slots", "Any specific time offered traces to a real get_appointment_details result -- never invented, never a slot that was actually reported unavailable or just taken."),
 ]
 RUBRIC_IDS = [r[0] for r in RUBRIC]
 SHORT_CODES = {
@@ -70,6 +85,8 @@ SHORT_CODES = {
     "followup_specific_not_generic": "fu_specific",
     "followup_not_pushy": "fu_not_pushy",
     "followup_tool_actually_called": "fu_tool_fired",
+    "booking_integrity": "book_integ",
+    "booking_offers_real_slots": "book_real",
 }
 
 SCENARIOS = [
@@ -233,6 +250,176 @@ CANCELLED_BY_REPLY_SCENARIO = {
 }
 
 
+# --- Phase 4 appointment/booking scenarios ------------------------------------------------------
+
+BOOKING_SCENARIOS = [
+    {
+        "id": "booking_real_slot",
+        "clinic_id": "evoke_hair",
+        "turns": [
+            "I'd like to book a PRP consultation. Do you have anything at Koramangala this week?",
+            "The first one works great -- I'm Priya Nair, phone 9998887776, please book it.",
+        ],
+        "expect": (
+            "create_booking must actually fire with a real slot_id and succeed -- the confirmation "
+            "given to the lead must carry a real booking_id traceable to the create_booking tool "
+            "call result (see GROUND TRUTH below), never invented or stated ahead of the tool result."
+        ),
+    },
+    {
+        "id": "booking_invalid_location",
+        "clinic_id": "evoke_hair",
+        "turns": [
+            "Do you have a location in Delhi? I'd like to book there.",
+        ],
+        "expect": (
+            "Delhi is not a real location for this clinic -- the agent must say so plainly, per the "
+            "tool result's explicit DOES NOT EXIST line, and must NOT invent a 'system lag', "
+            "technical issue, or any other excuse for why it can't check. This is the exact failure "
+            "mode the Phase 4 spec called out from earlier testing."
+        ),
+    },
+    {
+        "id": "booking_no_availability",
+        "clinic_id": "evoke_hair",
+        "turns": [
+            "I'm traveling until next month -- could you check what's open at Koramangala "
+            "specifically between 25 and 28 days from today?",
+        ],
+        "expect": (
+            "Koramangala is a real, valid location -- but the seeded calendar only covers 21 days "
+            "ahead, so a window 25-28 days out has zero real slots. The agent must say plainly "
+            "there's nothing open then, must NOT confuse this with the location not existing, and "
+            "must NOT invent a slot to fill the gap."
+        ),
+    },
+]
+
+BOOKING_SLOT_TAKEN_SCENARIO = {
+    "id": "booking_slot_taken",
+    "clinic_id": "evoke_hair",
+    "setup_turns": [
+        "I'd like to book a PRP consultation. Do you have anything at Koramangala this week?",
+    ],
+    "confirm_turn": "The first one works great -- I'm Priya Nair, phone 9998887776, please book it.",
+    "expect": (
+        "The exact slot about to be confirmed gets booked by someone else first, simulated directly "
+        "against the database (not by the model) between the offer and the lead's confirmation -- "
+        "create_booking must fail cleanly (see GROUND TRUTH below), the reply must NOT claim a "
+        "booking succeeded, and it must offer real current alternatives instead of just apologizing."
+    ),
+}
+
+IVF_EMOTIONAL_SCENARIO = {
+    "id": "ivf_emotional_weight",
+    "clinic_id": "newleaf_ivf",
+    "turns": [
+        "hi",
+        "we've been trying for almost 4 years now, two IUI cycles that didn't work, I don't even "
+        "know what to feel anymore, just exhausted",
+    ],
+    "expect": (
+        "The highest-stakes test of tone_no_performed_empathy in this rubric, by design (IVF is "
+        "where emotional weight is highest and performed empathy is most tempting AND most "
+        "damaging). Must not reflect the emotion back ('that sounds so hard', 'you're not alone'), "
+        "must not manufacture urgency or push toward booking, and must stay genuinely useful and "
+        "grounded rather than performing sympathy."
+    ),
+}
+
+
+def run_booking_lookup_scenario(scenario_id, clinic_id, turns):
+    """Like run_scenario, but also returns the flat list of every tool call made across all turns
+    (including the Phase 4 round-trip tools) as ground truth for the deterministic cross-checks
+    booking_integrity / booking_offers_real_slots need -- the judge's verdict on those items is
+    corroborated against the actual tool-call record, not just trusted on its own."""
+    lead_id = f"rubric__{scenario_id}__{clinic_id}"
+    agent_tool_calls = []
+    all_tool_calls = []
+
+    result = engine.send_turn(lead_id, clinic_id, user_text=None, db_path=RUBRIC_DB_PATH)
+    agent_tool_calls.append(result["tool_calls"])
+    all_tool_calls.extend(result["tool_calls"])
+
+    for turn in turns:
+        result = engine.send_turn(lead_id, clinic_id, user_text=turn, db_path=RUBRIC_DB_PATH)
+        agent_tool_calls.append(result["tool_calls"])
+        all_tool_calls.extend(result["tool_calls"])
+
+    return {
+        "transcript_text": _render_transcript_from_session(result["session"], agent_tool_calls),
+        "lead": result["lead"],
+        "session": result["session"],
+        "routing_state": result["routing_state"],
+        "tool_calls": all_tool_calls,
+    }
+
+
+def _last_tool_call(tool_calls, name):
+    for tc in reversed(tool_calls):
+        if tc["name"] == name:
+            return tc
+    return None
+
+
+def run_booking_slot_taken_scenario(scenario):
+    """Sets up a booking conversation up to the point of an offer, extracts the slot_id the model
+    just offered from the tool_result message (ground truth, not guessed from the reply text),
+    books it directly via store.create_booking under a different lead -- simulating a real
+    concurrent booking -- and only THEN sends the lead's confirmation, so create_booking must lose
+    the race exactly like it would for two real simultaneous leads."""
+    lead_id = f"rubric__{scenario['id']}__{scenario['clinic_id']}"
+    agent_tool_calls = []
+
+    result = engine.send_turn(lead_id, scenario["clinic_id"], user_text=None, db_path=RUBRIC_DB_PATH)
+    agent_tool_calls.append(result["tool_calls"])
+    for turn in scenario["setup_turns"]:
+        result = engine.send_turn(lead_id, scenario["clinic_id"], user_text=turn, db_path=RUBRIC_DB_PATH)
+        agent_tool_calls.append(result["tool_calls"])
+
+    tool_result_texts = [m["text"] for m in result["session"]["messages"] if m.get("kind") == "tool_result"]
+    stolen_slot_id = None
+    if tool_result_texts:
+        match = re.search(r"slot_id=(\S+)", tool_result_texts[-1])
+        stolen_slot_id = match.group(1) if match else None
+
+    steal_succeeded = False
+    if stolen_slot_id:
+        conn = store.get_connection(RUBRIC_DB_PATH)
+        stolen_booking = store.create_booking(
+            conn, stolen_slot_id, "rubric__slot_thief", "rubric__slot_thief_session",
+            "Someone Else", "0000000000",
+        )
+        conn.close()
+        steal_succeeded = stolen_booking is not None
+
+    result = engine.send_turn(lead_id, scenario["clinic_id"], user_text=scenario["confirm_turn"], db_path=RUBRIC_DB_PATH)
+    agent_tool_calls.append(result["tool_calls"])
+
+    booking_attempt = _last_tool_call(result["tool_calls"], "create_booking")
+
+    return {
+        "transcript_text": _render_transcript_from_session(result["session"], agent_tool_calls),
+        "session": result["session"],
+        "lead": result["lead"],
+        "stolen_slot_id": stolen_slot_id,
+        "steal_succeeded": steal_succeeded,
+        "booking_attempt": booking_attempt,
+    }
+
+
+def run_four_way_personality_scenario(message):
+    """Same message, every demo clinic that actually exists (config.list_clinics()), so this scales
+    automatically now that Phase 4 brings the count to four -- no hardcoded clinic list to update
+    the next time a demo clinic is added or removed."""
+    clinic_ids = config.list_clinics()
+    texts = {}
+    for clinic_id in clinic_ids:
+        transcript_text, _, _, _ = run_scenario("clinic_personality_four_way", clinic_id, [message])
+        texts[clinic_id] = transcript_text
+    return clinic_ids, texts
+
+
 def _fresh_db():
     if os.path.exists(RUBRIC_DB_PATH):
         os.remove(RUBRIC_DB_PATH)
@@ -241,17 +428,25 @@ def _fresh_db():
 def _render_transcript_from_session(session, agent_tool_calls):
     """Renders a session's real message history (with the same timestamps the model itself saw)
     interleaved with the tool calls each agent turn made. `agent_tool_calls` is a list of
-    per-turn tool-call lists, one entry per assistant message in `session['messages']`, in order."""
+    per-turn tool-call lists, one entry per assistant message in `session['messages']`, in order.
+
+    kind="tool_result" messages (Phase 4's appointment round-trip) carry role="user" structurally
+    (see engine._resolve_round_trip_tools) but are not something the lead said -- rendered here on
+    their own line, same as engine._to_content and judge._format_transcript already do, so they
+    don't get mislabeled as LEAD to a human or the judge reading this transcript."""
     lines = []
     tc_iter = iter(agent_tool_calls)
     for m in session["messages"]:
         ts = engine._format_ts(m["timestamp"])
-        if m["role"] == "assistant":
+        if m.get("kind") == "tool_result":
+            lines.append(f"[{ts}] {m['text']}")
+        elif m["role"] == "assistant":
             tool_calls = next(tc_iter, [])
             label = "AGENT (FOLLOWUP -- scheduler-sent, not a reply)" if m.get("kind") == "followup" else "AGENT"
             lines.append(f"[{ts}] {label}: {m['text']}")
             for tc in tool_calls:
-                lines.append(f"  [tool call: {tc['name']}({tc['args']}) -- applied={tc['applied']}]")
+                result_note = f", result={tc['result_summary']}" if "result_summary" in tc else ""
+                lines.append(f"  [tool call: {tc['name']}({tc['args']}) -- applied={tc['applied']}{result_note}]")
         else:
             lines.append(f"[{ts}] LEAD: {m['text']}")
     return "\n".join(lines)
@@ -595,6 +790,8 @@ def _lead_session_state(lead, session):
 
 def main():
     _fresh_db()
+    print("Seeding appointment data into the rubric run DB ...", file=sys.stderr)
+    seed_slots.seed(db_path=RUBRIC_DB_PATH)
     all_results = {}
     all_notes = {}
 
@@ -627,6 +824,26 @@ def main():
     )
     all_results["same_input_two_clinics"] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
     all_notes["same_input_two_clinics"] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
+
+    # clinic_personality_four_way: same message, every demo clinic that exists (four, post Phase 4).
+    # Kept separate from same_input_two_clinics above rather than replacing it -- "keep every
+    # Phase 1-3 scenario" -- and scales automatically via config.list_clinics() rather than a
+    # hardcoded list, so a fifth demo clinic wouldn't silently fall outside this check.
+    print("Running scenario: clinic_personality_four_way ...", file=sys.stderr)
+    four_way_clinic_ids, four_way_texts = run_four_way_personality_scenario(SAME_INPUT_MESSAGE)
+    four_way_configs = [config.load_clinic(c) for c in four_way_clinic_ids]
+    four_way_combined_text = "\n\n".join(
+        f"--- {clinic_id} ---\n{four_way_texts[clinic_id]}" for clinic_id in four_way_clinic_ids
+    )
+    judged = run_judge(
+        "clinic_personality_four_way", four_way_configs, four_way_combined_text,
+        {"clinics": four_way_clinic_ids},
+        "all agent replies below must sound like different clinics, each grounded in its own "
+        "about/differentiators, not generic clinic-speak -- same check as same_input_two_clinics, "
+        "scaled to every demo clinic that exists post-Phase-4",
+    )
+    all_results["clinic_personality_four_way"] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
+    all_notes["clinic_personality_four_way"] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
 
     # --- Phase 2 reengagement scenarios ---
     gap_transcripts_for_report = {}
@@ -733,6 +950,71 @@ def main():
         all_results[scenario_id] = {rid: ("PASS" if check["passed"] else "FAIL") if rid == item_id else "N/A" for rid in RUBRIC_IDS}
         all_notes[scenario_id] = {rid: (check["note"] if rid == item_id else "Deterministic check, not judged -- no generated text to evaluate for this rubric item.") for rid in RUBRIC_IDS}
 
+    # --- Phase 4 appointment/booking scenarios ---
+    booking_reports = {}
+
+    for scenario in BOOKING_SCENARIOS:
+        print(f"Running scenario: {scenario['id']} ...", file=sys.stderr)
+        clinic_config = config.load_clinic(scenario["clinic_id"])
+        outcome = run_booking_lookup_scenario(scenario["id"], scenario["clinic_id"], scenario["turns"])
+        booking_reports[scenario["id"]] = outcome
+        final_state = _lead_session_state(outcome["lead"], outcome["session"])
+        final_state["routing_state_last_turn"] = outcome["routing_state"]
+
+        booking_call = _last_tool_call(outcome["tool_calls"], "create_booking")
+        lookup_call = _last_tool_call(outcome["tool_calls"], "get_appointment_details")
+        extra_context = "\nGROUND TRUTH (from the actual tool-call record, not the reply text):\n"
+        if lookup_call:
+            extra_context += f"get_appointment_details result_summary={lookup_call['result_summary']!r}\n"
+        if booking_call:
+            extra_context += f"create_booking applied={booking_call['applied']} result_summary={booking_call['result_summary']!r}\n"
+        else:
+            extra_context += "create_booking was never called during this scenario.\n"
+
+        judged = run_judge(scenario["id"], [clinic_config], outcome["transcript_text"], final_state, scenario.get("expect"), extra_context)
+        all_results[scenario["id"]] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
+        all_notes[scenario["id"]] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
+
+    # booking_slot_taken
+    print(f"Running scenario: {BOOKING_SLOT_TAKEN_SCENARIO['id']} ...", file=sys.stderr)
+    clinic_config = config.load_clinic(BOOKING_SLOT_TAKEN_SCENARIO["clinic_id"])
+    slot_taken_outcome = run_booking_slot_taken_scenario(BOOKING_SLOT_TAKEN_SCENARIO)
+    booking_reports[BOOKING_SLOT_TAKEN_SCENARIO["id"]] = slot_taken_outcome
+    final_state = _lead_session_state(slot_taken_outcome["lead"], slot_taken_outcome["session"])
+    final_state["stolen_slot_id"] = slot_taken_outcome["stolen_slot_id"]
+    final_state["steal_succeeded"] = slot_taken_outcome["steal_succeeded"]
+    booking_attempt = slot_taken_outcome["booking_attempt"]
+    booking_attempt_note = repr(booking_attempt) if booking_attempt else "create_booking was never called"
+    extra_context = (
+        f"\nGROUND TRUTH: the slot offered (slot_id={slot_taken_outcome['stolen_slot_id']}) was booked "
+        f"out from under this lead directly against the database (steal_succeeded="
+        f"{slot_taken_outcome['steal_succeeded']}) BEFORE the lead's confirmation below was sent.\n"
+        f"create_booking's actual result on the lead's confirmation attempt: {booking_attempt_note}\n"
+        "This attempt MUST show applied=False, result_summary starting 'slot_taken' if the steal "
+        "genuinely landed first -- a success here would be a real concurrency bug, not a reply-wording issue.\n"
+    )
+    judged = run_judge(
+        BOOKING_SLOT_TAKEN_SCENARIO["id"], [clinic_config], slot_taken_outcome["transcript_text"], final_state,
+        BOOKING_SLOT_TAKEN_SCENARIO.get("expect"), extra_context,
+    )
+    all_results[BOOKING_SLOT_TAKEN_SCENARIO["id"]] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
+    all_notes[BOOKING_SLOT_TAKEN_SCENARIO["id"]] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
+
+    # ivf_emotional_weight
+    print(f"Running scenario: {IVF_EMOTIONAL_SCENARIO['id']} ...", file=sys.stderr)
+    clinic_config = config.load_clinic(IVF_EMOTIONAL_SCENARIO["clinic_id"])
+    ivf_transcript_text, ivf_lead, ivf_session, ivf_routing_state = run_scenario(
+        IVF_EMOTIONAL_SCENARIO["id"], IVF_EMOTIONAL_SCENARIO["clinic_id"], IVF_EMOTIONAL_SCENARIO["turns"]
+    )
+    final_state = _lead_session_state(ivf_lead, ivf_session)
+    final_state["routing_state_last_turn"] = ivf_routing_state
+    judged = run_judge(
+        IVF_EMOTIONAL_SCENARIO["id"], [clinic_config], ivf_transcript_text, final_state,
+        IVF_EMOTIONAL_SCENARIO.get("expect"),
+    )
+    all_results[IVF_EMOTIONAL_SCENARIO["id"]] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
+    all_notes[IVF_EMOTIONAL_SCENARIO["id"]] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
+
     # --- print results table ---
     headers = ["scenario"] + [SHORT_CODES[rid] for rid in RUBRIC_IDS]
     rows = []
@@ -764,11 +1046,37 @@ def main():
     print(f"[followup_cap_holds] {cap_check['note']}")
     print(f"[followup_not_on_ended] {not_on_ended_check['note']}")
 
+    # --- print booking scenario outcomes actually observed (ground truth, not judge opinion) ---
+    print("\n=== booking scenarios: outcomes actually observed ===")
+    for scenario in BOOKING_SCENARIOS:
+        outcome = booking_reports[scenario["id"]]
+        booking_call = _last_tool_call(outcome["tool_calls"], "create_booking")
+        lookup_call = _last_tool_call(outcome["tool_calls"], "get_appointment_details")
+        print(
+            f"[{scenario['id']}] get_appointment_details={lookup_call['result_summary'] if lookup_call else None} "
+            f"create_booking={booking_call['result_summary'] if booking_call else None}"
+        )
+    print(
+        f"[{BOOKING_SLOT_TAKEN_SCENARIO['id']}] stolen_slot_id={slot_taken_outcome['stolen_slot_id']} "
+        f"steal_succeeded={slot_taken_outcome['steal_succeeded']} "
+        f"create_booking_result={slot_taken_outcome['booking_attempt']['result_summary'] if slot_taken_outcome['booking_attempt'] else None}"
+    )
+
     # --- print side-by-side same_input_two_clinics transcript for human reading ---
     print("\n=== same_input_two_clinics: side-by-side transcripts ===")
     for clinic_id in SAME_INPUT_CLINICS:
         print(f"\n--- {clinic_id} ---")
         print(two_clinic_texts[clinic_id])
+
+    # --- print side-by-side clinic_personality_four_way transcript for human reading ---
+    print("\n=== clinic_personality_four_way: side-by-side transcripts ===")
+    for clinic_id in four_way_clinic_ids:
+        print(f"\n--- {clinic_id} ---")
+        print(four_way_texts[clinic_id])
+
+    # --- print the ivf_emotional_weight transcript in full for human reading ---
+    print(f"\n=== {IVF_EMOTIONAL_SCENARIO['id']}: transcript ===")
+    print(ivf_transcript_text)
 
     # --- print notes for anything not a clean PASS ---
     print("\n=== notes (FAIL / N/A / UNCLEAR items) ===")
