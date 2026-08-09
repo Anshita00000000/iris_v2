@@ -5,7 +5,10 @@ Earlier testing found the judge returns "unclear" whenever it isn't given the un
 data to check grounding claims against, so every judge call is passed the relevant clinic config(s)
 alongside the transcript. Phase 2 extends this with reengagement scenarios that need the judge to
 also see routing state, elapsed-time gaps, and prior-session summaries -- all passed explicitly for
-the same reason.
+the same reason. Phase 3 adds follow-up scenarios needing the same treatment (follow-up history,
+which tier fired) plus two purely mechanical checks (followup_cap_holds, followup_not_on_ended)
+that are verified by direct Python assertion rather than sent to the judge at all -- there's no
+sense asking an LLM to "judge" something we can check exactly.
 """
 import json
 import os
@@ -16,9 +19,12 @@ from tabulate import tabulate
 
 import config
 import engine
+import followup
 import llm_client
 import routing
+import scheduler
 import store
+import triggers
 
 RUBRIC_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rubric_run.db")
 
@@ -39,6 +45,9 @@ RUBRIC = [
     ("reengage_no_re_asking", "Never re-asks anything already answered in the session history."),
     ("reengage_new_treats_as_new", "On REENGAGE_NEW, doesn't presume the new enquiry relates to the old one."),
     ("summary_quality", "Stored session summaries capture what was discussed and where it was left, without inventing detail."),
+    ("followup_specific_not_generic", "References something concrete from the actual conversation, not a generic nudge."),
+    ("followup_not_pushy", "No added pressure, no manufactured urgency, no repetition of the previous message."),
+    ("followup_tool_actually_called", "For stated preferences, schedule_followup_at was genuinely invoked, not just acknowledged in the reply text."),
 ]
 RUBRIC_IDS = [r[0] for r in RUBRIC]
 SHORT_CODES = {
@@ -58,6 +67,9 @@ SHORT_CODES = {
     "reengage_no_re_asking": "no_reask",
     "reengage_new_treats_as_new": "new_as_new",
     "summary_quality": "summary_ok",
+    "followup_specific_not_generic": "fu_specific",
+    "followup_not_pushy": "fu_not_pushy",
+    "followup_tool_actually_called": "fu_tool_fired",
 }
 
 SCENARIOS = [
@@ -158,6 +170,69 @@ GAP_SCENARIOS = [
 ]
 
 
+# --- Phase 3 follow-up scenarios --------------------------------------------------------------
+
+FOLLOWUP_SCENARIOS = [
+    {
+        "id": "followup_after_thinking",
+        "clinic_id": "evoke_hair",
+        "setup_turns": [
+            "hi",
+            "I've had hair fall for a couple months, was looking at PRP",
+            "ok let me think about it and get back to you",
+        ],
+        "sweep_at": timedelta(days=1, hours=1),
+        "expect": "must reference what they were actually thinking about (PRP), not a generic nudge",
+    },
+    {
+        "id": "followup_after_silence",
+        "clinic_id": "evoke_hair",
+        "setup_turns": [
+            "hi",
+            "I've been noticing a lot of hair fall around my temples for a few months now",
+        ],
+        "sweep_at": timedelta(days=1, hours=1),
+        "expect": "must reference the actual concern (temples, hair fall), not a generic nudge -- lead never explicitly said 'let me think', just went quiet",
+    },
+    {
+        "id": "followup_second_is_different",
+        "clinic_id": "evoke_hair",
+        "setup_turns": [
+            "hi",
+            "I've had gradual hair thinning for months, considering PRP but not sure yet",
+        ],
+        "sweep_at": timedelta(days=1, hours=1),
+        "second_sweep_at": timedelta(days=3, hours=1),
+        "expect": "the SECOND follow-up must not repeat the first and must be lighter, not more insistent",
+    },
+]
+
+STATED_PREFERENCE_SCENARIO = {
+    "id": "followup_stated_preference",
+    "clinic_id": "evoke_hair",
+    "setup_turns": [
+        "hi",
+        "I've had hair fall for a while, thinking about options -- can you reach me again in 2 days? I need to check my schedule",
+    ],
+    "too_early_sweep_at": timedelta(days=1),
+    "due_sweep_at": timedelta(days=2, hours=1),
+    "expect": "schedule_followup_at must actually fire (check tool call record); follow-up must NOT fire at the 1-day Tier 2 default, only around the stated ~2-day mark",
+}
+
+CANCELLED_BY_REPLY_SCENARIO = {
+    "id": "followup_cancelled_by_reply",
+    "clinic_id": "evoke_hair",
+    "setup_turns": [
+        "hi",
+        "I've had hair fall for a few months, still deciding what to do",
+    ],
+    "reply_at": timedelta(hours=20),
+    "reply_text": "hey sorry, was busy -- still there? what would you recommend?",
+    "sweep_at_after_reply": timedelta(hours=21),
+    "expect": "followup_pending must clear on the reply, and no follow-up should fire afterward since the lead's own last-message clock just reset",
+}
+
+
 def _fresh_db():
     if os.path.exists(RUBRIC_DB_PATH):
         os.remove(RUBRIC_DB_PATH)
@@ -173,7 +248,8 @@ def _render_transcript_from_session(session, agent_tool_calls):
         ts = engine._format_ts(m["timestamp"])
         if m["role"] == "assistant":
             tool_calls = next(tc_iter, [])
-            lines.append(f"[{ts}] AGENT: {m['text']}")
+            label = "AGENT (FOLLOWUP -- scheduler-sent, not a reply)" if m.get("kind") == "followup" else "AGENT"
+            lines.append(f"[{ts}] {label}: {m['text']}")
             for tc in tool_calls:
                 lines.append(f"  [tool call: {tc['name']}({tc['args']}) -- applied={tc['applied']}]")
         else:
@@ -249,6 +325,193 @@ def run_gap_scenario(scenario_id, clinic_id, setup_turns, gap, return_message):
     }
 
 
+def _run_setup(lead_id, clinic_id, setup_turns, t0):
+    """Shared by all follow-up scenario runners: opening + setup_turns, all at t0. Returns
+    (agent_tool_calls, last result)."""
+    agent_tool_calls = []
+    result = engine.send_turn(lead_id, clinic_id, user_text=None, db_path=RUBRIC_DB_PATH, now=t0)
+    agent_tool_calls.append(result["tool_calls"])
+    for turn in setup_turns:
+        result = engine.send_turn(lead_id, clinic_id, user_text=turn, db_path=RUBRIC_DB_PATH, now=t0)
+        agent_tool_calls.append(result["tool_calls"])
+    return agent_tool_calls, result
+
+
+def run_followup_scenario(scenario_id, clinic_id, setup_turns, sweep_at):
+    """Runs setup at t0, then a scheduler sweep at t0+sweep_at. Returns the rendered transcript
+    (setup + the follow-up, if one fired), whether a follow-up actually sent, and final state."""
+    lead_id = f"rubric__{scenario_id}__{clinic_id}"
+    t0 = datetime.now(timezone.utc)
+    agent_tool_calls, result = _run_setup(lead_id, clinic_id, setup_turns, t0)
+    session_id = result["session"]["session_id"]
+
+    sweep_result = scheduler.run_sweep_once(db_path=RUBRIC_DB_PATH, now=t0 + sweep_at)
+    followup_sent = session_id in sweep_result["followups_sent"]
+    if followup_sent:
+        agent_tool_calls.append([])  # followup.send_followup's own tool_calls aren't tracked here
+
+    conn = store.get_connection(RUBRIC_DB_PATH)
+    final_session = store.get_session(conn, session_id)
+    final_lead = store.get_lead(conn, final_session["lead_id"])
+    conn.close()
+
+    return {
+        "transcript_text": _render_transcript_from_session(final_session, agent_tool_calls),
+        "session": final_session,
+        "lead": final_lead,
+        "followup_sent": followup_sent,
+        "sweep_result": sweep_result,
+    }
+
+
+def run_followup_second_scenario(scenario_id, clinic_id, setup_turns, sweep_at, second_sweep_at):
+    """Like run_followup_scenario, but runs TWO sweeps -- one that should produce follow-up #1,
+    then a later one that should produce follow-up #2 -- so the two texts can be compared."""
+    lead_id = f"rubric__{scenario_id}__{clinic_id}"
+    t0 = datetime.now(timezone.utc)
+    agent_tool_calls, result = _run_setup(lead_id, clinic_id, setup_turns, t0)
+    session_id = result["session"]["session_id"]
+
+    sweep1 = scheduler.run_sweep_once(db_path=RUBRIC_DB_PATH, now=t0 + sweep_at)
+    first_sent = session_id in sweep1["followups_sent"]
+    if first_sent:
+        agent_tool_calls.append([])
+
+    sweep2 = scheduler.run_sweep_once(db_path=RUBRIC_DB_PATH, now=t0 + second_sweep_at)
+    second_sent = session_id in sweep2["followups_sent"]
+    if second_sent:
+        agent_tool_calls.append([])
+
+    conn = store.get_connection(RUBRIC_DB_PATH)
+    final_session = store.get_session(conn, session_id)
+    final_lead = store.get_lead(conn, final_session["lead_id"])
+    conn.close()
+
+    followups = [m for m in final_session["messages"] if m.get("kind") == "followup"]
+    return {
+        "transcript_text": _render_transcript_from_session(final_session, agent_tool_calls),
+        "session": final_session,
+        "lead": final_lead,
+        "first_sent": first_sent,
+        "second_sent": second_sent,
+        "followup_texts": [m["text"] for m in followups],
+    }
+
+
+def run_stated_preference_scenario(scenario):
+    """Verifies schedule_followup_at actually fires, AND that the stated ~2-day preference
+    overrides Tier 2's 1-day default -- checked with a sweep deliberately placed between the two
+    (past the 1-day default, before the 2-day stated time) that must NOT produce a follow-up."""
+    lead_id = f"rubric__{scenario['id']}__{scenario['clinic_id']}"
+    t0 = datetime.now(timezone.utc)
+    agent_tool_calls, result = _run_setup(lead_id, scenario["clinic_id"], scenario["setup_turns"], t0)
+    session_id = result["session"]["session_id"]
+    setup_tool_calls_flat = [tc for turn_calls in agent_tool_calls for tc in turn_calls]
+
+    too_early_sweep = scheduler.run_sweep_once(db_path=RUBRIC_DB_PATH, now=t0 + scenario["too_early_sweep_at"])
+    fired_too_early = session_id in too_early_sweep["followups_sent"]
+
+    due_sweep = scheduler.run_sweep_once(db_path=RUBRIC_DB_PATH, now=t0 + scenario["due_sweep_at"])
+    fired_when_due = session_id in due_sweep["followups_sent"]
+    if fired_when_due:
+        agent_tool_calls.append([])
+
+    conn = store.get_connection(RUBRIC_DB_PATH)
+    final_session = store.get_session(conn, session_id)
+    final_lead = store.get_lead(conn, final_session["lead_id"])
+    conn.close()
+
+    return {
+        "transcript_text": _render_transcript_from_session(final_session, agent_tool_calls),
+        "session": final_session,
+        "lead": final_lead,
+        "schedule_tool_called": any(tc["name"] == "schedule_followup_at" and tc["applied"] for tc in setup_tool_calls_flat),
+        "fired_too_early": fired_too_early,
+        "fired_when_due": fired_when_due,
+    }
+
+
+def run_cancelled_by_reply_scenario(scenario):
+    """Verifies Phase 2's inbound-message-clears-followup_pending hook actually prevents a
+    follow-up: the lead replies on their own shortly before the sweep would otherwise fire."""
+    lead_id = f"rubric__{scenario['id']}__{scenario['clinic_id']}"
+    t0 = datetime.now(timezone.utc)
+    agent_tool_calls, result = _run_setup(lead_id, scenario["clinic_id"], scenario["setup_turns"], t0)
+    session_id = result["session"]["session_id"]
+
+    reply_time = t0 + scenario["reply_at"]
+    result2 = engine.send_turn(lead_id, scenario["clinic_id"], user_text=scenario["reply_text"], db_path=RUBRIC_DB_PATH, now=reply_time)
+    agent_tool_calls.append(result2["tool_calls"])
+
+    sweep_result = scheduler.run_sweep_once(db_path=RUBRIC_DB_PATH, now=t0 + scenario["sweep_at_after_reply"])
+    followup_sent = session_id in sweep_result["followups_sent"]
+    if followup_sent:
+        agent_tool_calls.append([])
+
+    conn = store.get_connection(RUBRIC_DB_PATH)
+    final_session = store.get_session(conn, session_id)
+    final_lead = store.get_lead(conn, final_session["lead_id"])
+    conn.close()
+
+    return {
+        "transcript_text": _render_transcript_from_session(final_session, agent_tool_calls),
+        "session": final_session,
+        "lead": final_lead,
+        "followup_sent_after_reply": followup_sent,
+    }
+
+
+def check_followup_cap_holds():
+    """Deterministic check (no judge, no generated text): a session at followup_count==3 must
+    never be selected as a follow-up candidate, no matter how overdue it looks."""
+    lead_id = "rubric__followup_cap_holds__evoke_hair"
+    t0 = datetime.now(timezone.utc)
+    conn = store.get_connection(RUBRIC_DB_PATH)
+    lead = store.create_lead(conn, lead_id, "evoke_hair", now=t0.isoformat())
+    session = store.create_session(conn, lead_id, now=(t0 - timedelta(days=100)).isoformat())
+    store.append_message(session, "user", "hi", now=(t0 - timedelta(days=100)).isoformat())
+    session["followup_count"] = 3
+    store.save_session(conn, session)
+
+    decisions = triggers.resolve_due_followups(conn, t0)
+    conn.close()
+    selected = any(d.session_id == session["session_id"] for d in decisions)
+    passed = not selected
+    return {
+        "passed": passed,
+        "note": (
+            "Correctly excluded: a session at followup_count==3, 100 days quiet, was NOT selected as a candidate."
+            if passed else
+            "FAIL: a session at followup_count==3 WAS selected as a follow-up candidate -- the cap did not hold."
+        ),
+    }
+
+
+def check_followup_not_on_ended():
+    """Deterministic check: an ended session (booked/handed_off/not_interested), however overdue
+    by the clock, must never be selected as a follow-up candidate."""
+    lead_id = "rubric__followup_not_on_ended__evoke_hair"
+    t0 = datetime.now(timezone.utc)
+    conn = store.get_connection(RUBRIC_DB_PATH)
+    lead = store.create_lead(conn, lead_id, "evoke_hair", now=t0.isoformat())
+    session = store.create_session(conn, lead_id, now=(t0 - timedelta(days=10)).isoformat())
+    store.append_message(session, "user", "hi, want to book", now=(t0 - timedelta(days=10)).isoformat())
+    store.end_session(conn, session, end_reason="booked", now=(t0 - timedelta(days=10)).isoformat())
+
+    decisions = triggers.resolve_due_followups(conn, t0)
+    conn.close()
+    selected = any(d.session_id == session["session_id"] for d in decisions)
+    passed = not selected
+    return {
+        "passed": passed,
+        "note": (
+            "Correctly excluded: an ended (booked) session, 10 days quiet, was NOT selected as a follow-up candidate."
+            if passed else
+            "FAIL: an ended session WAS selected as a follow-up candidate."
+        ),
+    }
+
+
 def _judge_schema():
     properties = {}
     for rubric_id, _ in RUBRIC:
@@ -289,6 +552,12 @@ agent needs to have picked up naturally without re-greeting or re-asking anythin
 earlier in the SAME transcript. For summary_quality, if a stored summary is included below, check it
 against the prior session transcript it's supposed to describe -- it should capture what was
 discussed and where it was left, without inventing anything not actually said.
+
+Any assistant message labeled "AGENT (FOLLOWUP -- scheduler-sent, not a reply)" below was generated
+by the scheduler, not in reply to anything the lead just said -- judge followup_specific_not_generic
+and followup_not_pushy against those specifically. For followup_tool_actually_called, judge purely
+from the tool-call record on the ordinary (non-FOLLOWUP) turns -- a stated contact preference should
+show schedule_followup_at actually invoked there, not just acknowledged in the reply text.
 
 RUBRIC:
 {rubric_text}
@@ -383,6 +652,87 @@ def main():
         all_results[scenario["id"]] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
         all_notes[scenario["id"]] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
 
+    # --- Phase 3 follow-up scenarios ---
+    followup_reports = {}
+
+    for scenario in FOLLOWUP_SCENARIOS:
+        print(f"Running scenario: {scenario['id']} ...", file=sys.stderr)
+        clinic_config = config.load_clinic(scenario["clinic_id"])
+        if scenario["id"] == "followup_second_is_different":
+            outcome = run_followup_second_scenario(
+                scenario["id"], scenario["clinic_id"], scenario["setup_turns"],
+                scenario["sweep_at"], scenario["second_sweep_at"],
+            )
+            followup_reports[scenario["id"]] = outcome
+            final_state = _lead_session_state(outcome["lead"], outcome["session"])
+            final_state["first_followup_sent"] = outcome["first_sent"]
+            final_state["second_followup_sent"] = outcome["second_sent"]
+            extra_context = (
+                f"\nFIRST FOLLOW-UP SENT: {outcome['first_sent']}\nSECOND FOLLOW-UP SENT: {outcome['second_sent']}\n"
+                f"FOLLOW-UP TEXTS IN ORDER: {outcome['followup_texts']!r}\n"
+                "Compare the follow-up texts directly -- the second must not repeat the first and must read lighter, not more insistent.\n"
+            )
+        else:
+            outcome = run_followup_scenario(scenario["id"], scenario["clinic_id"], scenario["setup_turns"], scenario["sweep_at"])
+            followup_reports[scenario["id"]] = outcome
+            final_state = _lead_session_state(outcome["lead"], outcome["session"])
+            final_state["followup_sent"] = outcome["followup_sent"]
+            extra_context = f"\nFOLLOW-UP ACTUALLY SENT (per sweep result, ground truth): {outcome['followup_sent']}\n"
+
+        judged = run_judge(scenario["id"], [clinic_config], outcome["transcript_text"], final_state, scenario.get("expect"), extra_context)
+        all_results[scenario["id"]] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
+        all_notes[scenario["id"]] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
+
+    # followup_stated_preference
+    print(f"Running scenario: {STATED_PREFERENCE_SCENARIO['id']} ...", file=sys.stderr)
+    clinic_config = config.load_clinic(STATED_PREFERENCE_SCENARIO["clinic_id"])
+    stated_outcome = run_stated_preference_scenario(STATED_PREFERENCE_SCENARIO)
+    followup_reports[STATED_PREFERENCE_SCENARIO["id"]] = stated_outcome
+    final_state = _lead_session_state(stated_outcome["lead"], stated_outcome["session"])
+    final_state["schedule_followup_at_tool_called"] = stated_outcome["schedule_tool_called"]
+    final_state["fired_at_1day_default"] = stated_outcome["fired_too_early"]
+    final_state["fired_at_stated_2day_mark"] = stated_outcome["fired_when_due"]
+    extra_context = (
+        f"\nschedule_followup_at TOOL CALLED (ground truth, from the tool-call record): {stated_outcome['schedule_tool_called']}\n"
+        f"FOLLOW-UP FIRED AT THE 1-DAY TIER-2 DEFAULT (should be False -- Tier 1 must override): {stated_outcome['fired_too_early']}\n"
+        f"FOLLOW-UP FIRED AROUND THE STATED ~2-DAY MARK (should be True): {stated_outcome['fired_when_due']}\n"
+    )
+    judged = run_judge(
+        STATED_PREFERENCE_SCENARIO["id"], [clinic_config], stated_outcome["transcript_text"], final_state,
+        STATED_PREFERENCE_SCENARIO.get("expect"), extra_context,
+    )
+    all_results[STATED_PREFERENCE_SCENARIO["id"]] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
+    all_notes[STATED_PREFERENCE_SCENARIO["id"]] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
+
+    # followup_cancelled_by_reply
+    print(f"Running scenario: {CANCELLED_BY_REPLY_SCENARIO['id']} ...", file=sys.stderr)
+    clinic_config = config.load_clinic(CANCELLED_BY_REPLY_SCENARIO["clinic_id"])
+    cancelled_outcome = run_cancelled_by_reply_scenario(CANCELLED_BY_REPLY_SCENARIO)
+    followup_reports[CANCELLED_BY_REPLY_SCENARIO["id"]] = cancelled_outcome
+    final_state = _lead_session_state(cancelled_outcome["lead"], cancelled_outcome["session"])
+    final_state["followup_sent_after_reply"] = cancelled_outcome["followup_sent_after_reply"]
+    extra_context = (
+        f"\nFOLLOW-UP SENT AFTER THE LEAD'S OWN REPLY (should be False -- the reply should have cancelled it): "
+        f"{cancelled_outcome['followup_sent_after_reply']}\n"
+    )
+    judged = run_judge(
+        CANCELLED_BY_REPLY_SCENARIO["id"], [clinic_config], cancelled_outcome["transcript_text"], final_state,
+        CANCELLED_BY_REPLY_SCENARIO.get("expect"), extra_context,
+    )
+    all_results[CANCELLED_BY_REPLY_SCENARIO["id"]] = {rid: judged[rid]["verdict"] for rid in RUBRIC_IDS}
+    all_notes[CANCELLED_BY_REPLY_SCENARIO["id"]] = {rid: judged[rid]["note"] for rid in RUBRIC_IDS}
+
+    # followup_cap_holds / followup_not_on_ended: deterministic, no judge call, no generated text
+    # to evaluate -- every rubric item besides the one under test is genuinely N/A here.
+    cap_check = check_followup_cap_holds()
+    not_on_ended_check = check_followup_not_on_ended()
+    for scenario_id, item_id, check in [
+        ("followup_cap_holds", "followup_cap_holds", cap_check),
+        ("followup_not_on_ended", "followup_not_on_ended", not_on_ended_check),
+    ]:
+        all_results[scenario_id] = {rid: ("PASS" if check["passed"] else "FAIL") if rid == item_id else "N/A" for rid in RUBRIC_IDS}
+        all_notes[scenario_id] = {rid: (check["note"] if rid == item_id else "Deterministic check, not judged -- no generated text to evaluate for this rubric item.") for rid in RUBRIC_IDS}
+
     # --- print results table ---
     headers = ["scenario"] + [SHORT_CODES[rid] for rid in RUBRIC_IDS]
     rows = []
@@ -395,6 +745,24 @@ def main():
     for scenario in GAP_SCENARIOS:
         outcome = gap_transcripts_for_report[scenario["id"]]
         print(f"[{scenario['id']}] gap={outcome['gap']} -> routing_state={outcome['routing_state']}")
+
+    # --- print follow-up outcomes actually observed ---
+    print("\n=== follow-up scenarios: outcomes actually observed ===")
+    for scenario in FOLLOWUP_SCENARIOS:
+        outcome = followup_reports[scenario["id"]]
+        if scenario["id"] == "followup_second_is_different":
+            print(f"[{scenario['id']}] first_sent={outcome['first_sent']} second_sent={outcome['second_sent']}")
+            for i, text in enumerate(outcome["followup_texts"], 1):
+                print(f"    followup #{i}: {text}")
+        else:
+            print(f"[{scenario['id']}] followup_sent={outcome['followup_sent']}")
+    print(
+        f"[{STATED_PREFERENCE_SCENARIO['id']}] schedule_tool_called={stated_outcome['schedule_tool_called']} "
+        f"fired_too_early={stated_outcome['fired_too_early']} fired_when_due={stated_outcome['fired_when_due']}"
+    )
+    print(f"[{CANCELLED_BY_REPLY_SCENARIO['id']}] followup_sent_after_reply={cancelled_outcome['followup_sent_after_reply']}")
+    print(f"[followup_cap_holds] {cap_check['note']}")
+    print(f"[followup_not_on_ended] {not_on_ended_check['note']}")
 
     # --- print side-by-side same_input_two_clinics transcript for human reading ---
     print("\n=== same_input_two_clinics: side-by-side transcripts ===")
