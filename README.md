@@ -200,9 +200,26 @@ think about it" -- and the judge's table marked that scenario's `ending` column 
 entirely. Caught only by reading the raw transcript, which is why this project's verification
 standard is "read the transcripts," not "read the table."
 
-**Phase 3**: see the PR description / commit history for the most recent `python rubric.py` run's
-findings -- specifically whether `schedule_followup_at` fired for stated preferences, whether a
-second follow-up meaningfully differed from the first, and whether the cap and cancellation held.
+**Phase 3** (22 scenarios, all four required checks verified against ground truth, not the judge):
+`schedule_followup_at` genuinely fired for a stated "reach me in 2 days" (`when_hours_from_now:
+48`), and -- checked with two separate sweeps, not just the tool call -- correctly did NOT fire at
+the 1-day Tier 2 default and DID fire at the ~2-day stated mark, proving Tier 1 actually overrides
+Tier 2 rather than just being recorded. The two follow-ups in `followup_second_is_different` both
+referenced the real concern (PRP, gradual hair thinning) without repeating each other, and the
+second read lighter, not more insistent. `followup_cap_holds` and `followup_not_on_ended` (checked
+by direct Python assertion against `triggers.resolve_due_followups`, not the judge) both held.
+`followup_cancelled_by_reply` confirmed no follow-up sends after the lead replies on their own.
+Idempotency verified directly with two threads racing to send a follow-up for the same session:
+exactly one succeeded.
+
+One scenario (`return_after_booking`) surfaced a real upstream bug living exactly where the Tier 3
+design rationale predicted: the model read back all the booking details but didn't call
+`end_conversation(reason="booked")` this run, so the session stayed open, and the "different
+concern" message 10 days later correctly routed to `REENGAGE_OPEN` (not `REENGAGE_NEW`) given that
+actual, if flawed, state -- Phase 3's routing/follow-up code behaved correctly throughout; the bug
+is upstream in whether `end_conversation` fires, not new to this phase. The same turn also showed
+the model saying "I'll need to check with the team" about dandruff treatment without calling any
+tool -- the same unbacked-deferral pattern observed in earlier Phase 2 testing.
 
 None of the above were "fixed" by editing the given persona prompt beyond the specific append-only
 blocks each phase's spec authorized -- these are flagged as observed model behaviour for a human
