@@ -1,0 +1,40 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "evoke_hair",
+  "clinic_name": "Evoke",
+  "category": "hair",
+  "about": "We think hair loss is rarely just about hair -- by the time someone books with us, they've usually spent months noticing it in mirrors and photos before saying anything out loud. So the first conversation is never about pushing a procedure; it's about understanding where someone actually is, medically and otherwise, and being straight about what will and won't move the needle for their specific pattern.",
+  "differentiators": [
+    "Every plan starts with a scalp and hair-pattern assessment before any treatment is discussed",
+    "Dermatologist-led, not just technician-run",
+    "Progress photos tracked visit to visit so results are judged on your own timeline, not averages"
+  ],
+  "treatments": [
+    {
+      "name": "PRP Therapy",
+      "description": "Platelet-rich plasma drawn from your own blood, injected into the scalp to support existing follicles.",
+      "sessions": "typically 4-6 sessions spaced about a month apart, then periodic maintenance",
+      "safety_notes": "generally well tolerated; mild scalp tenderness or swelling for a day or two is common.",
+      "price_range": "₹8,000-₹15,000 per session (placeholder)",
+      "performed_by": "dermatologist or trained clinical technician under dermatologist supervision"
+    },
+    {
+      "name": "FUE Hair Transplant",
+      "description": "Individual follicular units are extracted and re-implanted into thinning or bald areas.",
+      "sessions": "usually a single full-day session, occasionally split across two days for larger areas",
+      "safety_notes": "minor scabbing and swelling for about a week is typical; results take several months to show.",
+      "price_range": "₹40,000-₹1,20,000 depending on graft count (placeholder)",
+      "performed_by": "hair transplant surgeon"
+    },
+    {
+      "name": "Medical Hair Loss Program",
+      "description": "Ongoing management combining topical and/or oral treatment with regular monitoring for pattern hair loss.",
+      "sessions": "monthly check-ins for the first 3 months, then quarterly",
+      "safety_notes": "requires a doctor consultation first to confirm suitability.",
+      "price_range": "₹1,500-₹3,000 per month (placeholder)",
+      "performed_by": "dermatologist"
+    }
+  ],
+  "locations": ["Koramangala, Bengaluru (placeholder)", "Andheri West, Mumbai (placeholder)"],
+  "financing_options": ["No-cost EMI available on transplant packages", "Session-wise pay-as-you-go for PRP"]
+}

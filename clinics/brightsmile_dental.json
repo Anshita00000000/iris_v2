@@ -1,0 +1,48 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "brightsmile_dental",
+  "clinic_name": "BrightSmile",
+  "category": "dental",
+  "about": "We work on the plainest, most functional part of someone's daily life, so we treat urgency and disruption as the real currency here, not persuasion. A cracked tooth or six months of ignored sensitivity means someone's been managing pain quietly, and our job is to get them out of that as directly as possible, explaining tradeoffs in plain terms rather than defaulting to the most expensive fix.",
+  "differentiators": [
+    "Same-week emergency slots kept open every day for acute pain",
+    "Every treatment plan shown with at least one lower-cost alternative before you decide",
+    "In-house lab means most crowns and aligners don't wait on an external courier"
+  ],
+  "treatments": [
+    {
+      "name": "Root Canal Treatment",
+      "description": "Removes infected or damaged pulp from inside a tooth and seals it to relieve pain and save the tooth.",
+      "sessions": "usually 1-2 visits depending on the tooth",
+      "safety_notes": "some tenderness while chewing for a few days afterward is common.",
+      "price_range": "₹3,000-₹8,000 per tooth (placeholder)",
+      "performed_by": "dentist or endodontist"
+    },
+    {
+      "name": "Dental Implants",
+      "description": "A titanium post placed in the jaw to anchor a replacement tooth where one is missing.",
+      "sessions": "placement visit, then a healing period of a few months before the crown is fitted",
+      "safety_notes": "requires sufficient jawbone density, confirmed on X-ray beforehand.",
+      "price_range": "₹25,000-₹45,000 per implant (placeholder)",
+      "performed_by": "oral surgeon or implantologist"
+    },
+    {
+      "name": "Clear Aligners",
+      "description": "A series of custom, removable trays that gradually shift teeth into alignment.",
+      "sessions": "a new tray roughly every 1-2 weeks over several months, with periodic check-ins",
+      "safety_notes": "needs to be worn 20+ hours a day to stay on track.",
+      "price_range": "₹60,000-₹1,50,000 for a full course (placeholder)",
+      "performed_by": "orthodontist"
+    },
+    {
+      "name": "Teeth Whitening",
+      "description": "In-clinic bleaching treatment to lighten tooth shade.",
+      "sessions": "a single session, typically 45-60 minutes",
+      "safety_notes": "temporary sensitivity to hot or cold for a day or two is common.",
+      "price_range": "₹5,000-₹10,000 (placeholder)",
+      "performed_by": "dentist"
+    }
+  ],
+  "locations": ["Indiranagar, Bengaluru (placeholder)", "Powai, Mumbai (placeholder)"],
+  "financing_options": ["EMI available on implants and aligners", "Dental savings plan for regular checkups"]
+}
