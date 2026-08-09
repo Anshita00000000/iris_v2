@@ -6,16 +6,24 @@ automatically on every message, same as it would for a real inbound message. Sid
 tool-driven state plus Phase 2's routing/session state. A test-only "time travel" control lets you
 simulate elapsed time without waiting, so the reengage gap threshold, REENGAGE_NEW, and staleness
 are all testable in one sitting.
+
+Phase 3: a "run follow-up sweep now" button calls scheduler.run_sweep_once() directly -- the same
+function a cron job would call, not a parallel implementation -- since that's the only practical
+way to test a scheduled job synchronously. Follow-up messages appear in the chat like any other
+assistant message (marked with a small badge) because that IS the delivery mechanism in this
+project: there's no WhatsApp/SMS integration, so "send" means written to session history and
+visible here. See README for that limitation.
 """
 import streamlit as st
 
 import config
 import engine
+import scheduler
 import store
 
-st.set_page_config(page_title="Iris -- Clinic Counsellor (Phase 2)")
+st.set_page_config(page_title="Iris -- Clinic Counsellor (Phase 3)")
 
-st.title("Iris -- Clinic Counsellor (Phase 2)")
+st.title("Iris -- Clinic Counsellor (Phase 3)")
 
 clinic_ids = config.list_clinics()
 if not clinic_ids:
@@ -41,7 +49,12 @@ with st.sidebar:
     )
     shift_hours = st.number_input("Hours to shift back", min_value=0.0, value=20.0, step=1.0)
     shift_clicked = st.button("Shift last_activity_at back")
-    st.caption("Presets: 20h clears the 18h reengage-gap threshold · 72h = 3 days · 744h = 31 days (past staleness cutoff)")
+    st.caption("Presets: 20h clears the 18h reengage-gap threshold · 24h = tier2 followup #1 due · 72h = 3 days · 744h = 31 days (past staleness cutoff)")
+
+    st.divider()
+    st.header("Scheduler")
+    sweep_clicked = st.button("▶ Run follow-up sweep now")
+    st.caption("Runs scheduler.run_sweep_once() -- the exact same code a cron job would call.")
 
 
 def _load(lead_id):
@@ -68,8 +81,14 @@ def _render_state(lead, session, session_count):
         st.markdown(f"**handoff_reason:** {session['handoff_reason'] or '_(n/a)_'}")
         st.markdown(f"**ended:** {session['ended']}")
         st.markdown(f"**end_reason:** {session['end_reason'] or '_(n/a)_'}")
-        st.markdown(f"**followup_pending:** {session['followup_pending']}")
         st.markdown(f"**stored summary:** {session['summary'] or '_(none yet -- session still recent/live)_'}")
+        st.markdown("---")
+        st.markdown(f"**followup_pending:** {session['followup_pending']}")
+        st.markdown(f"**followup_count:** {session['followup_count']}")
+        st.markdown(f"**last_followup_at:** {session['last_followup_at'] or '_(none sent yet)_'}")
+        st.markdown(f"**last_followup_tier:** {session['last_followup_tier'] or '_(n/a)_'}")
+        st.markdown(f"**stated_followup_at:** {session['stated_followup_at'] or '_(not stated)_'}")
+        st.markdown(f"**stated_followup_reason:** {session['stated_followup_reason'] or '_(n/a)_'}")
 
 
 if start_clicked:
@@ -84,6 +103,13 @@ if shift_clicked:
         st.sidebar.success(f"Shifted session {session['session_id'][:8]}... back {shift_hours}h.")
     conn.close()
 
+if sweep_clicked:
+    result = scheduler.run_sweep_once()
+    st.sidebar.success(
+        f"Swept: closed {len(result['closed_stale_sessions'])} stale session(s), "
+        f"sent {len(result['followups_sent'])} follow-up(s)."
+    )
+
 lead, session, session_count = _load(lead_id)
 _render_state(lead, session, session_count)
 
@@ -94,6 +120,8 @@ if session is None:
 for message in session["messages"]:
     role = "assistant" if message["role"] == "assistant" else "user"
     with st.chat_message(role):
+        if message.get("kind") == "followup":
+            st.caption("🔔 automated follow-up (sent by the scheduler, not a reply)")
         st.write(message["text"])
 
 if session["ended"]:
