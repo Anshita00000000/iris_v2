@@ -1,0 +1,48 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "newleaf_ivf",
+  "clinic_name": "New Leaf",
+  "category": "ivf",
+  "about": "Most people who reach out to us have already been through a lot before they ever say a word to us -- months or years of trying, other opinions, other disappointments. We don't treat that history as a sales objection to get past; it's the actual starting point. Our approach is to be straightforward about odds, timelines, and cost from the very first conversation, because vague reassurance helps no one and false hope costs people more than money.",
+  "differentiators": [
+    "Every first consultation includes a realistic, personalized assessment of your specific odds -- not generic success-rate marketing",
+    "One dedicated fertility specialist follows your case from the first consult through treatment, not a rotating roster",
+    "Transparent, itemized cost breakdown before any cycle begins, with financing options explained upfront"
+  ],
+  "treatments": [
+    {
+      "name": "Fertility Assessment & Diagnostic Workup",
+      "description": "A full diagnostic review for one or both partners -- hormonal panels, ultrasound, and relevant history -- to understand what's actually happening before recommending any treatment.",
+      "sessions": "typically 1-2 visits for initial testing, results reviewed in a follow-up consultation",
+      "safety_notes": "some tests require specific cycle-day timing, which we'll help you plan around.",
+      "price_range": "₹8,000-₹15,000 for the full workup (placeholder)",
+      "performed_by": "fertility specialist"
+    },
+    {
+      "name": "IUI (Intrauterine Insemination)",
+      "description": "A less invasive fertility treatment where prepared sperm is placed directly into the uterus around ovulation.",
+      "sessions": "typically attempted over 3 cycles before reassessing",
+      "safety_notes": "mild cramping after the procedure is common; success varies significantly by individual factors.",
+      "price_range": "₹12,000-₹20,000 per cycle (placeholder)",
+      "performed_by": "fertility specialist"
+    },
+    {
+      "name": "IVF (In Vitro Fertilization)",
+      "description": "Eggs are retrieved, fertilized in the lab, and a resulting embryo is transferred back -- recommended based on your specific diagnostic results.",
+      "sessions": "one full cycle typically spans 4-6 weeks from stimulation to transfer",
+      "safety_notes": "requires close monitoring throughout; not every cycle results in a viable embryo transfer, and that possibility is discussed upfront, not after.",
+      "price_range": "₹1,90,000-₹2,50,000 per cycle (placeholder)",
+      "performed_by": "fertility specialist and embryology team"
+    },
+    {
+      "name": "Fertility Preservation (Egg/Embryo Freezing)",
+      "description": "Egg or embryo retrieval and freezing for people choosing to preserve fertility for later, for medical or personal reasons.",
+      "sessions": "one retrieval cycle, typically 2-3 weeks of preparation and monitoring",
+      "safety_notes": "same stimulation-related considerations as an IVF cycle.",
+      "price_range": "₹1,20,000-₹1,60,000 per cycle, plus annual storage (placeholder)",
+      "performed_by": "fertility specialist and embryology team"
+    }
+  ],
+  "locations": ["Powai, Mumbai (placeholder)", "Whitefield, Bengaluru (placeholder)"],
+  "financing_options": ["Cycle-based EMI plans available", "Refund / multi-cycle package options explained during consultation"]
+}
