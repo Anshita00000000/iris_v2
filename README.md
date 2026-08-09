@@ -149,6 +149,32 @@ is a signal, never a gate**, exactly like every rubric.py judge call in this pro
 judge verdicts against human review to measure how often the judge is actually trustworthy -- there
 is no data on that yet, since it requires real accumulated human review over time.
 
+## Demo data
+
+`demo_data/` holds a real, generated-and-judged dataset: 15 sessions across 10 leads, spanning all
+four clinics, run live against the model via `generate_demo_data.py` (organic multi-turn
+conversations, not rubric.py's scripted test scenarios -- a deliberate mix of booked, handed_off,
+not_interested, still_open, and one staleness-triggered idle_timeout, including two-session leads
+via REENGAGE_NEW) and judged in full with `judge.py`. Two files are committed:
+
+- `demo_data/demo.db` -- the actual SQLite database this run produced, **force-added** despite the
+  repo's general `*.db` gitignore rule specifically so it can be pointed at directly: copy or
+  symlink it to `iris.db` (or pass its path to `store.get_connection()`) and `streamlit run app.py`
+  shows real, already-judged sessions in the Dashboard tab immediately, no setup required.
+- `demo_data/demo_sessions.json` -- the same 15 sessions (messages, tool calls, derived fields,
+  judge verdicts, the deterministic `tool_honesty_check` result, heuristic flags) as a plain,
+  diffable export, for anyone reading the repo without running anything.
+
+Regenerate with `python generate_demo_data.py` (reseeds appointment data and wipes
+`demo_data/demo.db` first). Real, model-verified findings from this dataset: `create_booking`
+completed cleanly for all 3 booking attempts with real confirmation IDs; one lead's dental
+emergency correctly triggered `flag_for_human_handoff` but the session was never explicitly ended
+(the same handoff/end_conversation pairing gap documented in the Phase 1-3 findings below, not new
+here); the IVF lead's judge run reproduced the same `tone_no_performed_empathy` /
+`tone_no_restating` pattern flagged in Phase 4's `ivf_emotional_weight` rubric scenario -- and, on
+this specific run, also a re-greeting (`repeated_question` heuristic flag) after the lead's first
+"hi". `tool_honesty_check` found no mismatches across any of the 15 sessions.
+
 ## Delivery limitation (be explicit about this)
 
 **There is no WhatsApp/SMS integration in this project.** "Sending" a follow-up means the message
@@ -196,6 +222,7 @@ the candidate query requires `followup_pending=false`. Flagged here, not silentl
 | `judge.py` | Observability judge: objective/subjective split over the universal rubric, plus the deterministic `tool_honesty_check`. |
 | `batch_judge.py` | Samples unjudged sessions (biased toward heuristically flagged ones) and runs the judge. Run: `python batch_judge.py [--sample-size N]`. |
 | `dashboard.py` | Streamlit List/Detail/Aggregate views over real sessions. |
+| `generate_demo_data.py` | Generates + judges the committed `demo_data/` dataset (15 sessions, 10 leads). |
 
 ## Setup
 

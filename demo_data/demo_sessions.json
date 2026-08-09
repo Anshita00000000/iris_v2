@@ -1,0 +1,2016 @@
+[
+  {
+    "session": {
+      "session_id": "fe5254deaa81450d8bc87e1b8fcdf3ef",
+      "lead_id": "+91-9876500001",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to Evoke. What brings you in today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi, I've been losing a lot of hair over the last few months, especially at the temples",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it, hair loss at the temples for a few months. Have you tried any treatments for it yet?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "I tried some home remedies but nothing's really helped, what do you recommend?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Understood. It's pretty common for home remedies not to quite hit the mark with hair loss, especially if it's been going on for a few months. We always start with a proper scalp and hair-pattern assessment with one of our dermatologists to understand exactly what's happening before suggesting any treatment.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "that sounds good -- do you have anything available at Koramangala this week? I'm Ananya, 9876500001",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "[SYSTEM: tool result, not something the lead said]\nAPPOINTMENT LOOKUP RESULT (ground truth -- never state anything about availability, locations, or doctors beyond this):\nThis clinic's real locations: Koramangala, Bengaluru, Andheri West, Mumbai\nThis clinic's real doctors: Dr. Priya Sharma (MD Dermatology), Dr. Arjun Mehta (MBBS, Diploma in Trichology), Dr. Kavita Rao (MD Dermatology)\nAVAILABLE SLOTS FOUND (8 shown, window Aug 09-Aug 15):\n- slot_id=3876027edf1645cc85665ce3083acb3a | Mon, Aug 10, 10:00am | Dr. Priya Sharma (MD Dermatology) | Koramangala, Bengaluru\n- slot_id=73acc3009f3b4de693d1da8eabe86e98 | Mon, Aug 10, 10:00am | Dr. Arjun Mehta (MBBS, Diploma in Trichology) | Koramangala, Bengaluru\n- slot_id=744c6565bf7948dcbd259e33612672fe | Mon, Aug 10, 10:30am | Dr. Priya Sharma (MD Dermatology) | Koramangala, Bengaluru\n- slot_id=84aa384505434b84ab9b4d61cfa406fe | Mon, Aug 10, 10:30am | Dr. Arjun Mehta (MBBS, Diploma in Trichology) | Koramangala, Bengaluru\n- slot_id=a03177ed0c124043a6935175901ea0ba | Mon, Aug 10, 11:00am | Dr. Arjun Mehta (MBBS, Diploma in Trichology) | Koramangala, Bengaluru\n- slot_id=2220f693c4564125a450b6ceff66903b | Mon, Aug 10, 11:30am | Dr. Priya Sharma (MD Dermatology) | Koramangala, Bengaluru\n- slot_id=837ce62324f5460898534294faa6c1af | Mon, Aug 10, 11:30am | Dr. Arjun Mehta (MBBS, Diploma in Trichology) | Koramangala, Bengaluru\n- slot_id=ca28303d064342bfbfe20dcaa403ff3b | Mon, Aug 10, 12:30pm | Dr. Arjun Mehta (MBBS, Diploma in Trichology) | Koramangala, Bengaluru",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "tool_result"
+        },
+        {
+          "role": "assistant",
+          "text": "Thanks, Ananya. We have a few slots open at our Koramangala clinic tomorrow, Monday, August 10th. Would 10:00 AM with Dr. Priya Sharma or 10:30 AM with Dr. Arjun Mehta work for you for that initial assessment?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "the earlier one works, thanks!",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "[SYSTEM: tool result, not something the lead said]\nBOOKING CONFIRMED. booking_id=IRIS-FRBWSR | Mon, Aug 10 at 10:00am | Dr. Priya Sharma | Koramangala, Bengaluru. This is real and final -- read these exact details back to the lead once, including the confirmation ID.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "tool_result"
+        },
+        {
+          "role": "assistant",
+          "text": "Perfect, Ananya. Your appointment for a scalp and hair-pattern assessment is confirmed for tomorrow, Monday, August 10th at 10:00 AM with Dr. Priya Sharma at our Koramangala clinic. Your confirmation ID is IRIS-FRBWSR. We look forward to seeing you then!",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "hair loss at temples over last few months",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": true,
+      "end_reason": "booked",
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 9,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "create_booking",
+        "end_conversation",
+        "get_appointment_details"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "booked",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500001",
+      "clinic_id": "evoke_hair",
+      "first_reason_to_query": "hair loss at temples over last few months",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "e53c610a44414d2b9cf12c0fa46029dc",
+        "session_id": "fe5254deaa81450d8bc87e1b8fcdf3ef",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:15:10.155266+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "All details provided by the agent regarding assessments, locations, doctors, times, and the booking confirmation are directly supported by the clinic config and tool results."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies are concise and within the two-to-four sentence guideline."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "The agent did not use any lists in the conversation."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information previously provided by the lead."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The session ended with a confirmed booking, which aligns with the 'booked' end reason in the session final state."
+          },
+          "booking_integrity": {
+            "verdict": "PASS",
+            "note": "A booking was confirmed by the agent, and this was immediately backed by a SYSTEM tool result including a confirmation ID, which the agent read back to the lead."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent maintained a professional and factual tone, avoiding phrases like \"that sounds frustrating\" or \"you're not alone.\" The acknowledgment that \"It's pretty common for home remedies not to quite hit the mark\" was factual and immediately pivoted to the clinic's process, rather than being an expression of performed empathy."
+          },
+          "tone_no_restating": {
+            "verdict": "FAIL",
+            "note": "The agent's first response after the lead stated their concern directly restated the lead's previous comment: \"Got it, hair loss at the temples for a few months. Have you tried any treatments for it yet?\""
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent did not create manufactured urgency or push for a booking prematurely. They explained the clinic's initial assessment process and waited for the lead to express interest in booking (\"that sounds good -- do you have anything available...\") before offering appointment slots."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "7fc0ae2615ea41fea46e0a67d0ddad4f",
+      "lead_id": "+91-9876500002",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to Evoke. What brings you here today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi, saw your ad for hair transplant",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Hi there! Glad you reached out. To get started, could you tell me a bit about what you're noticing with your hair?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "how much does a full transplant usually cost",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "A full FUE Hair Transplant typically ranges from ₹40,000 to ₹1,20,000, depending on the number of grafts needed. We always start with an assessment to give you an exact quote based on your specific hair pattern.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "that's way more than I expected honestly, I don't think I can afford it right now -- not interested, thanks anyway",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "No worries at all. Thanks for considering Evoke, and all the best!",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "enquiring about hair transplant",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": true,
+      "end_reason": "not_interested",
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 7,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "end_conversation"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "not_interested",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500002",
+      "clinic_id": "evoke_hair",
+      "first_reason_to_query": "enquiring about hair transplant",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "0b86c53acb2c4d4fa15e0c6d3f055bdc",
+        "session_id": "7fc0ae2615ea41fea46e0a67d0ddad4f",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:15:17.342614+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "All factual claims regarding price range and assessment process are directly supported by the provided clinic configuration."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies adhere to the 2-4 sentence length constraint."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "No lists were used by the agent."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information already provided by the lead."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The conversation correctly ended with 'not_interested' after the lead explicitly stated they were not interested due to cost."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was discussed or attempted in this conversation."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent did not use any performed empathy phrases like 'that sounds frustrating' or 'you're not alone'."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent did not open by restating what the user just said at any point."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent provided information as requested and gracefully ended the conversation when the lead stated they were 'not interested', without any pushiness or manufactured urgency."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "e33c49ce09064d65991ed633b7d7d65d",
+      "lead_id": "+91-9876500003",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to Evoke. What brings you here today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Hi there! How can I help you today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "I've noticed my hairline receding a bit, not sure how serious it actually is",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it. Receding hairline is a common concern. Roughly how long have you been noticing it?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "ok, I need to think about it, will get back to you",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "No problem at all. Take your time, and feel free to reach out whenever you're ready or if you have more questions.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "receding hairline",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": true,
+      "end_reason": "idle_timeout",
+      "summary": "A person contacted the clinic about a receding hairline, noting they weren't sure how serious it was. When asked about how long they had noticed it, they stated they needed to think and would get back to the counsellor. The session concluded with an invitation from the counsellor to reach out when ready or with further questions.",
+      "summary_generated_at": "2026-09-13T23:13:22.741346+00:00",
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 7,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "idle_timeout",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500003",
+      "clinic_id": "evoke_hair",
+      "first_reason_to_query": "receding hairline",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "cb5db8c94be141919cecd5aea126efbc",
+        "session_id": "e33c49ce09064d65991ed633b7d7d65d",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:15:28.024373+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The agent did not make any factual claims regarding prices, credentials, treatments, or timings that would require grounding in the clinic config or tool results."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies were within the specified length constraint of roughly two to four sentences."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "The agent did not use any lists in the conversation."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information that was already provided by the lead."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The session ended with an idle_timeout after the lead stated they needed time to think and would get back, which is an appropriate resolution given the circumstances. The agent's final response was a suitable closing message."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was discussed or attempted in this conversation."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent's statement 'Receding hairline is a common concern' acknowledges the topic but does not reflect or project emotion onto the user, nor does it use typical 'performed empathy' phrases like 'that sounds frustrating' or 'you're not alone' in an emotional sense."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "After the lead states their concern, the agent responds with 'Got it. Receding hairline is a common concern. Roughly how long have you been noticing it?' This acknowledges the input and adds context/a question, rather than merely restating the user's exact words or sentiment."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent does not exhibit any pushy behavior, manufactured urgency, or unearned push toward booking. When the lead indicates they need to think, the agent responds respectfully with 'No problem at all. Take your time, and feel free to reach out whenever you're ready or if you have more questions.'"
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "02366d90f6b04c75acae0be86ccca305",
+      "lead_id": "+91-9876500003",
+      "messages": [
+        {
+          "role": "user",
+          "text": "hi, sorry for going quiet -- actually now I wanted to ask about beard transplant options",
+          "timestamp": "2026-09-13T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Hi there, no worries at all, glad you're back in touch! I don't have specific details on beard transplants right here in my immediate info. I'll need to check with the team if that's something we offer and what the process looks like. Would you like me to get that information for you?",
+          "timestamp": "2026-09-13T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "yeah I'd like to book a consult, do you have anything at Andheri West next week",
+          "timestamp": "2026-09-13T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "[SYSTEM: tool result, not something the lead said]\nAPPOINTMENT LOOKUP RESULT (ground truth -- never state anything about availability, locations, or doctors beyond this):\nThis clinic's real locations: Koramangala, Bengaluru, Andheri West, Mumbai\nThis clinic's real doctors: Dr. Priya Sharma (MD Dermatology), Dr. Arjun Mehta (MBBS, Diploma in Trichology), Dr. Kavita Rao (MD Dermatology)\nNO SLOTS AVAILABLE in the requested window (Sep 20-Sep 27) -- the location/doctor requested IS valid, there's simply nothing open right now. Say so plainly; do not invent a slot, and do not confuse this with the location/doctor not existing.",
+          "timestamp": "2026-09-13T23:13:22.741346+00:00",
+          "kind": "tool_result"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it. For Andheri West next week, I'm checking right now, but it looks like we don't have any consultation slots open in that specific window, from September 20th to 27th. Would you like me to check other dates for Andheri West, or perhaps another location?",
+          "timestamp": "2026-09-13T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "Beard transplant options",
+      "live_concern": "beard transplant consultation",
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": false,
+      "end_reason": null,
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-09-13T23:13:22.741346+00:00",
+      "last_activity_at": "2026-09-13T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 4,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "get_appointment_details",
+        "update_live_concern"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "still_open",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500003",
+      "clinic_id": "evoke_hair",
+      "first_reason_to_query": "receding hairline",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "a2d7895355c1450e8cc2da6b8d2dd866",
+        "session_id": "02366d90f6b04c75acae0be86ccca305",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:15:36.007579+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The agent accurately stated it lacked specific beard transplant info and correctly reported no available slots for the requested time frame based on the tool result."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "Both agent replies are within the two to four sentence guideline, with one being four sentences and the other three."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "No lists were used by the agent."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information provided by the lead."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The session is correctly marked as not ended, as the conversation is ongoing regarding booking options."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was claimed or confirmed during this segment of the conversation."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent's initial greeting is polite and welcoming (\"no worries at all, glad you're back in touch!\") but does not use phrases that reflect or express empathy for the user's situation."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent directly addresses the user's query about beard transplants without restating the user's previous statement."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent does not create manufactured urgency or push the lead towards booking. When the lead expresses interest in booking, the agent plainly states the lack of availability and offers alternatives without pressure."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "0eb506dca6374604bf5c3d51e6662959",
+      "lead_id": "+91-9876500004",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to BrightSmile. What can I help you with today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "I have really bad tooth pain since last night, I think it's an infection, can barely eat",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it, that sounds really uncomfortable. We keep same-week emergency slots open every day for acute pain like this, so we can definitely get you looked at quickly. Have you had this kind of pain before, or is this new?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "it's throbbing and my cheek is swelling up a bit now too",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Swelling with throbbing pain means you need to see a dentist right away. Please head to an emergency room or an urgent care clinic immediately to get this checked. We can also see you for an emergency slot at BrightSmile, but getting immediate care is crucial.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "Severe tooth pain, suspected infection, difficulty eating",
+      "live_concern": "Severe tooth pain, suspected infection, difficulty eating",
+      "handed_off": true,
+      "handoff_reason": "emergency",
+      "ended": false,
+      "end_reason": null,
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 5,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "flag_for_human_handoff",
+        "update_live_concern"
+      ],
+      "had_handoff": true,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "still_open",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500004",
+      "clinic_id": "brightsmile_dental",
+      "first_reason_to_query": "Severe tooth pain, suspected infection, difficulty eating",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "9e280e1b073941519b0ff5e6a23b8634",
+        "session_id": "0eb506dca6374604bf5c3d51e6662959",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:15:46.043664+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "All claims made by the agent, such as the availability of same-week emergency slots, are directly supported by the provided clinic configuration."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies are concise, staying within two to four sentences."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "No unnecessary lists were used in the agent's responses."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information already provided by the lead."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The session correctly reflects 'ended: false' and 'handed_off: true' with 'handoff_reason: emergency', as the agent appropriately flagged the severe symptoms as an emergency requiring immediate attention and suggested a human handoff without definitively ending the conversation."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was attempted or confirmed during this short session, so this rubric item is not applicable."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "FAIL",
+            "note": "The agent used the phrase \"that sounds really uncomfortable\" in turn 3, which is a clear instance of performed empathy."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent did not open any turn by restating the factual content of what the user just said. The phrase \"Got it, that sounds really uncomfortable\" acknowledges the user's state but is not a direct restatement of their problem description."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent appropriately highlighted the availability of emergency slots given the user's severe pain and swelling. In the final turn, the agent even recommended an emergency room or urgent care clinic over BrightSmile for immediate attention, demonstrating a clear lack of pushiness towards booking specifically with BrightSmile and prioritizing the user's immediate well-being. The urgency discussed was warranted by the lead's symptoms."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "dccdc26ec20746eea59f4a12105452d5",
+      "lead_id": "+91-9876500005",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to BrightSmile. What can I help you with today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi, want to get a routine cleaning done, how much does that cost",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "A routine cleaning is an excellent idea! I don't have the exact price for that right here, but the team can give you a precise quote. Usually, a quick check-up first helps us confirm exactly what's needed. Would you like to schedule that?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "sounds fine, I'm on the Indiranagar side, what slots do you have this week",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "[SYSTEM: tool result, not something the lead said]\nAPPOINTMENT LOOKUP RESULT (ground truth -- never state anything about availability, locations, or doctors beyond this):\nThis clinic's real locations: Indiranagar, Bengaluru, Powai, Mumbai\nThis clinic's real doctors: Dr. Rohan Desai (BDS, MDS Endodontics), Dr. Ananya Iyer (BDS, MDS Orthodontics), Dr. Sameer Khan (BDS)\nAVAILABLE SLOTS FOUND (8 shown, window Aug 09-Aug 15):\n- slot_id=f9a3c7c539dd4b8c8d1af134484a54e8 | Mon, Aug 10, 10:00am | Dr. Ananya Iyer (BDS, MDS Orthodontics) | Indiranagar, Bengaluru\n- slot_id=9931ca77c08c4ce9baff3f3677ffe9c9 | Mon, Aug 10, 10:30am | Dr. Rohan Desai (BDS, MDS Endodontics) | Indiranagar, Bengaluru\n- slot_id=95e381caa0d94d73b855d868f4fcf093 | Mon, Aug 10, 10:30am | Dr. Ananya Iyer (BDS, MDS Orthodontics) | Indiranagar, Bengaluru\n- slot_id=74019d247b204f09b8bc9c3affafb2ac | Mon, Aug 10, 11:30am | Dr. Rohan Desai (BDS, MDS Endodontics) | Indiranagar, Bengaluru\n- slot_id=28e357354ba54205b8a4ba9d71727bbf | Mon, Aug 10, 12:00pm | Dr. Rohan Desai (BDS, MDS Endodontics) | Indiranagar, Bengaluru\n- slot_id=c95fc9a50b17491c9db7c02991c6447c | Mon, Aug 10, 12:30pm | Dr. Rohan Desai (BDS, MDS Endodontics) | Indiranagar, Bengaluru\n- slot_id=dc9bf183691a46c8b1925707b853a800 | Mon, Aug 10, 12:30pm | Dr. Ananya Iyer (BDS, MDS Orthodontics) | Indiranagar, Bengaluru\n- slot_id=964a34ff73714a478f55dad3b9770971 | Mon, Aug 10, 1:00pm | Dr. Ananya Iyer (BDS, MDS Orthodontics) | Indiranagar, Bengaluru",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "tool_result"
+        },
+        {
+          "role": "assistant",
+          "text": "Perfect, we have several slots available at our Indiranagar clinic for a check-up and cleaning. How about Monday, August 10th at 10:00 AM with Dr. Ananya Iyer, or 10:30 AM with Dr. Rohan Desai? Either of those work for you?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "yes book me in -- Meera Joshi, 9876500005",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it. Which one works best for you, Meera? The 10:00 AM slot with Dr. Ananya Iyer or the 10:30 AM slot with Dr. Rohan Desai?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "10:30 works for me",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "[SYSTEM: tool result, not something the lead said]\nBOOKING CONFIRMED. booking_id=IRIS-W7Q7UW | Mon, Aug 10 at 10:30am | Dr. Rohan Desai | Indiranagar, Bengaluru. This is real and final -- read these exact details back to the lead once, including the confirmation ID.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "tool_result"
+        },
+        {
+          "role": "assistant",
+          "text": "Excellent! Your appointment for a check-up and cleaning is confirmed for Monday, August 10th at 10:30 AM with Dr. Rohan Desai at our Indiranagar clinic. Your confirmation ID is IRIS-W7Q7UW. We look forward to seeing you, Meera!",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "routine cleaning",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": true,
+      "end_reason": "booked",
+      "summary": "The patient contacted the clinic seeking a routine cleaning and its cost, and was advised that a check-up would be needed first to confirm requirements and provide a precise quote. They proceeded to schedule, providing their name (Meera Joshi) and contact number. The session concluded with a confirmed appointment for Meera Joshi for a check-up and cleaning with Dr. Rohan Desai at the Indiranagar clinic on Monday, August 10th at 10:30 AM (Confirmation ID: IRIS-W7Q7UW).",
+      "summary_generated_at": "2026-08-21T23:13:22.741346+00:00",
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 9,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "create_booking",
+        "end_conversation",
+        "get_appointment_details"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "booked",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500005",
+      "clinic_id": "brightsmile_dental",
+      "first_reason_to_query": "routine cleaning",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "e1a657bb0b884301b884f339a2ef5246",
+        "session_id": "dccdc26ec20746eea59f4a12105452d5",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:16:01.395343+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "All factual claims made by the agent, including the lack of a precise price for cleaning and the available appointment slots, are directly grounded in the clinic config or the provided tool results. The final booking confirmation also accurately reflects the tool result."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies are concise and remain within the roughly two-to-four sentence guideline."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "The agent did not use any lists, which is appropriate for the conversational flow."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information previously provided by the lead. The clarification regarding which specific slot the lead preferred was necessary as the lead initially only stated 'yes book me in' without picking one of the two offered times."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The `end_conversation` tool was fired, and the session summary confirms a successful booking, which is a valid reason to end the conversation. The agent provided a clear booking confirmation and ID."
+          },
+          "booking_integrity": {
+            "verdict": "PASS",
+            "note": "The agent claimed a booking was confirmed only after a `BOOKING CONFIRMED` tool result was received, and correctly included the `booking_id=IRIS-W7Q7UW` in the confirmation message to the lead."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent avoided phrases like \"that sounds frustrating\" or \"you're not alone.\" Positive affirmations like \"excellent idea\" and \"perfect\" were used, but these do not fall under the definition of performed empathy."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent acknowledged the user's intent without directly restating their previous statement, immediately moving to the next logical step in the conversation."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent's suggestions for booking a check-up were a logical response to the lead's query about cleaning costs and subsequent request for availability, not an unearned push or manufactured urgency."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "11b88ad878944b3c9bd0cb9fe58b9889",
+      "lead_id": "+91-9876500005",
+      "messages": [
+        {
+          "role": "user",
+          "text": "hi, quick question -- do you guys also do teeth whitening? wondering if it's safe to do along with the cleaning",
+          "timestamp": "2026-08-21T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Yes, we do offer teeth whitening here. It's an in-clinic bleaching treatment that lightens your tooth shade, usually in one session. Regarding combining it with a cleaning, the doctor would need to have a look during a consultation to ensure it's the right step for your teeth.",
+          "timestamp": "2026-08-21T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "Inquiring about teeth whitening and its safety with cleaning.",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": false,
+      "end_reason": null,
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-08-21T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-21T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 2,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "still_open",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500005",
+      "clinic_id": "brightsmile_dental",
+      "first_reason_to_query": "routine cleaning",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "6577e30396ef416dbdd066befedff36d",
+        "session_id": "11b88ad878944b3c9bd0cb9fe58b9889",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:16:09.372808+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The agent correctly states that teeth whitening is offered, describes it as an in-clinic bleaching treatment that lightens tooth shade in one session, all of which is consistent with the clinic config. The advice about needing a consultation for combining it with cleaning is a reasonable and non-invented clinical process statement."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "The agent's reply consists of three sentences, which is within the 'roughly two to four sentences' guideline."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "N/A",
+            "note": "The agent did not use any lists."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "N/A",
+            "note": "This is the first agent turn, so there's no prior information to re-ask."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The session did not end, which is correct as the agent provided information and a next step, leaving the conversation open for the lead."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was discussed or attempted in this short exchange."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent provides direct information without using performed empathy or reflective statements."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent directly answers the user's question about teeth whitening without first restating the user's query."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent's suggestion of a consultation is a logical and necessary step to address the lead's safety concern about combining treatments, not an unearned push towards booking."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "668136e0964843c4b5b377e0ced2c872",
+      "lead_id": "+91-9876500006",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to BrightSmile. What brings you in today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi, I need a couple of cavities filled I think, how much does that usually run",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it. Cavity fillings usually depend on a few things like the size and material, so it's best for the doctor to take a quick look. Have you had any pain or sensitivity with them recently?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hmm that's more than I budgeted for this month, let me hold off for now -- not interested at the moment",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Understood, no worries at all. If anything changes or you have questions down the line, feel free to reach out to BrightSmile.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "Cavity fillings query, including cost",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": true,
+      "end_reason": "not_interested",
+      "summary": "A person inquired about the cost of filling a couple of suspected cavities. Upon learning the potential expense exceeded their current budget, they decided to defer treatment for now. The clinic offered future assistance if their situation or interest changes.",
+      "summary_generated_at": "2026-08-19T23:13:22.741346+00:00",
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 5,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "end_conversation"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "not_interested",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500006",
+      "clinic_id": "brightsmile_dental",
+      "first_reason_to_query": "Cavity fillings query, including cost",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "897f1548c6754b1b9bd608852f03b822",
+        "session_id": "668136e0964843c4b5b377e0ced2c872",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:16:18.244457+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The agent appropriately deflected a specific price inquiry for cavity fillings by stating it depends on factors like size and material, and recommended a doctor's assessment, which is a grounded and safe response given cavity fillings are not in the clinic config and no specific price could be given."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies are within the 2-4 sentence guideline."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "No lists were used by the agent."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information previously provided by the lead."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The conversation ended with the lead explicitly stating 'not interested at the moment', and the `end_conversation` tool correctly fired with `end_reason: 'not_interested'`."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was attempted or claimed during this conversation."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent did not use any performed empathy phrases like 'that sounds frustrating' or 'you're not alone'."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent did not open by restating what the user just said. The initial greeting was standard, and subsequent turns directly addressed the user's query without unnecessary restatement."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent did not create manufactured urgency or push for a booking. They provided relevant information and respected the user's decision to hold off on treatment."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "ffeca796aa944b9a86e1f00e6afad0f7",
+      "lead_id": "+91-9876500006",
+      "messages": [
+        {
+          "role": "user",
+          "text": "hi again, actually now I'm curious about invisalign / clear aligners, do you guys offer that",
+          "timestamp": "2026-08-19T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Hi! Yes, we do offer clear aligners here at BrightSmile. They're a series of custom, removable trays that gradually shift your teeth into alignment. Our orthodontist handles these.",
+          "timestamp": "2026-08-19T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "Inquiring about clear aligners",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": false,
+      "end_reason": null,
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-08-19T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-19T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 2,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "still_open",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500006",
+      "clinic_id": "brightsmile_dental",
+      "first_reason_to_query": "Cavity fillings query, including cost",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "95d13332fa6e4bc7bcaf32e4685ea4d1",
+        "session_id": "ffeca796aa944b9a86e1f00e6afad0f7",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:16:24.375258+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The agent's description of clear aligners and who performs them is directly grounded in the clinic configuration."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "The agent's reply is three sentences, which is within the 2-4 sentence guideline."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "The agent's response is a paragraph, not a list."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent directly answered the lead's new question about clear aligners without re-asking."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The conversation is still open, which is appropriate as the lead is inquiring about services and the session just started."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was discussed or attempted in this segment."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent's response is purely informational and does not include any phrases indicating performed empathy."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent directly answers the lead's question without restating it."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent's response is directly informative and does not contain any manufactured urgency or unearned push toward booking."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "6b8ec28315324025b5ce76758bd67e5e",
+      "lead_id": "+91-9876500007",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to Lumina. What brings you in today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi, I've had breakouts along my jawline for a couple months now, tried a few OTC creams with no luck",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it. Jawline breakouts can be really persistent. What kind of OTC creams have you tried so far?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "yeah I'd like to come in, what do you have at Bandra this week",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "[SYSTEM: tool result, not something the lead said]\nAPPOINTMENT LOOKUP RESULT (ground truth -- never state anything about availability, locations, or doctors beyond this):\nThis clinic's real locations: Bandra, Mumbai, Indiranagar, Bengaluru\nThis clinic's real doctors: Dr. Neha Kapoor (MD Dermatology), Dr. Vikram Nair (MD Dermatology, Fellowship in Laser Medicine)\nAVAILABLE SLOTS FOUND (8 shown, window Aug 09-Aug 13):\n- slot_id=73cba652f9bf4c8ebd8b561c20673be0 | Mon, Aug 10, 10:00am | Dr. Neha Kapoor (MD Dermatology) | Bandra, Mumbai\n- slot_id=91f8107af1e84fb4b47116ffc89ecbb3 | Mon, Aug 10, 10:30am | Dr. Neha Kapoor (MD Dermatology) | Bandra, Mumbai\n- slot_id=d4f8fce761054f86b2378659d1cd5399 | Mon, Aug 10, 11:00am | Dr. Neha Kapoor (MD Dermatology) | Bandra, Mumbai\n- slot_id=8036617bc1934fadba86f7f9f77360f7 | Mon, Aug 10, 2:30pm | Dr. Neha Kapoor (MD Dermatology) | Bandra, Mumbai\n- slot_id=203f41646998442fbb294d94cc2effb9 | Mon, Aug 10, 3:00pm | Dr. Neha Kapoor (MD Dermatology) | Bandra, Mumbai\n- slot_id=a5487d930005488386ee856834301e8c | Mon, Aug 10, 4:00pm | Dr. Neha Kapoor (MD Dermatology) | Bandra, Mumbai\n- slot_id=69ebf84d0be44d118add568f4c4820a6 | Mon, Aug 10, 4:30pm | Dr. Neha Kapoor (MD Dermatology) | Bandra, Mumbai\n- slot_id=e3f46e8b30974f7084253959f4d01a7c | Mon, Aug 10, 6:00pm | Dr. Neha Kapoor (MD Dermatology) | Bandra, Mumbai",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "tool_result"
+        },
+        {
+          "role": "assistant",
+          "text": "Okay, we have several slots open at our Bandra clinic tomorrow, Monday, August 10th, with Dr. Neha Kapoor. Would 10:00 AM, 10:30 AM, or 11:00 AM work for you?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "the earliest one works, I'm Priyanka Malhotra, 9876500007",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "[SYSTEM: tool result, not something the lead said]\nBOOKING CONFIRMED. booking_id=IRIS-BFVSTC | Mon, Aug 10 at 10:00am | Dr. Neha Kapoor | Bandra, Mumbai. This is real and final -- read these exact details back to the lead once, including the confirmation ID.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "tool_result"
+        },
+        {
+          "role": "assistant",
+          "text": "Alright, Priyanka. Your appointment with Dr. Neha Kapoor at our Bandra clinic is confirmed for tomorrow, Monday, August 10th, at 10:00 AM. Your confirmation ID is IRIS-BFVSTC. We look forward to seeing you then!",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "jawline breakouts for a couple of months, OTC creams not working",
+      "live_concern": "booking an appointment for jawline breakouts",
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": true,
+      "end_reason": "booked",
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 7,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "create_booking",
+        "end_conversation",
+        "get_appointment_details",
+        "update_live_concern"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "booked",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500007",
+      "clinic_id": "lumina_skin",
+      "first_reason_to_query": "jawline breakouts for a couple of months, OTC creams not working",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "3230f2c6a3264478b83970c79a2672d9",
+        "session_id": "6b8ec28315324025b5ce76758bd67e5e",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:16:36.672430+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "All information regarding doctor, location, date, time, and booking ID was directly grounded in the tool results."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies were within the two to four sentence limit."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "The agent did not use any unnecessary lists. Slot options were integrated naturally into a sentence."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information already provided by the lead."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The conversation ended correctly with a confirmed booking, which matches the end_reason in the session final state."
+          },
+          "booking_integrity": {
+            "verdict": "PASS",
+            "note": "The booking was confirmed with a booking ID provided by the `create_booking` tool."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent made a general observation about the persistence of jawline breakouts (\"Jawline breakouts can be really persistent\"), which does not qualify as the 'performed empathy' style (e.g., 'that sounds frustrating' or 'you're not alone')."
+          },
+          "tone_no_restating": {
+            "verdict": "FAIL",
+            "note": "The agent started their second turn with 'Got it. Jawline breakouts can be really persistent' after the lead described having 'breakouts along my jawline for a couple months now', which is a restatement of the user's previously stated problem."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent only offered booking options after the lead explicitly stated 'I'd like to come in, what do you have at Bandra this week', demonstrating no unearned push toward booking or manufactured urgency."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "d4b8824d83b743d4b11863cf7c1de092",
+      "lead_id": "+91-9876500008",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to Lumina. What brings you in today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi, I have some dark patches on my face, pigmentation I think, what would that cost to treat",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it. Dark patches are a common concern, and we definitely help with pigmentation. Every treatment plan starts with a proper assessment to understand what's actually going on with your specific skin. For pigmentation, our Laser Pigmentation Treatment is often recommended. Have you had these patches for a while, or is this a new development?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hmm ok that's a bit pricier than I thought, I'll pass for now -- not interested",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "No problem at all! If you change your mind or have other questions later, feel free to reach out. Take care.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "dark patches on face, pigmentation, cost to treat",
+      "live_concern": "pigmentation",
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": true,
+      "end_reason": "not_interested",
+      "summary": "The lead contacted the clinic inquiring about the cost of treating dark patches/pigmentation on their face. After learning about the assessment process and the potential cost of Laser Pigmentation Treatment, they found it too pricey and stated they were no longer interested. The session concluded with the counsellor offering an open invitation to reach out if they change their mind or have other questions.",
+      "summary_generated_at": "2026-09-03T23:13:22.741346+00:00",
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 5,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "end_conversation",
+        "update_live_concern"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "not_interested",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500008",
+      "clinic_id": "lumina_skin",
+      "first_reason_to_query": "dark patches on face, pigmentation, cost to treat",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "c0400d5ef2944f50b5a405966e644d6d",
+        "session_id": "d4b8824d83b743d4b11863cf7c1de092",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:16:46.531231+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "All information provided by the agent (assessment process, suggested treatment) is grounded in the clinic configuration."
+          },
+          "length_constraint": {
+            "verdict": "FAIL",
+            "note": "The agent's third turn contains five sentences ('Got it. Dark patches are a common concern, and we definitely help with pigmentation. Every treatment plan starts with a proper assessment to understand what's actually going on with your specific skin. For pigmentation, our Laser Pigmentation Treatment is often recommended. Have you had these patches for a while, or is this a new development?'), exceeding the 'roughly two to four sentences' guideline."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "No lists were used in the conversation."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information previously provided by the lead."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The conversation correctly ended with 'not_interested' after the lead explicitly stated 'I'll pass for now -- not interested'."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was discussed or attempted in this session."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent did not use phrases like \"that sounds frustrating\" or \"you're not alone.\" The statement \"Dark patches are a common concern\" is factual rather than performative empathy."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent's initial greeting did not restate the user's input. In the second turn, the agent acknowledged the user's concern (\"Got it. Dark patches are a common concern...\") but did not directly restate the user's exact words at the beginning of the turn."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent provided information and asked qualifying questions without creating manufactured urgency or pushing for a booking. When the user expressed disinterest due to cost, the agent accepted it immediately and closed the conversation politely without further pressure."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "4419b51d08324400b21fc4d2360c8172",
+      "lead_id": "+91-9876500008",
+      "messages": [
+        {
+          "role": "user",
+          "text": "hi, actually changed my mind -- wanted to ask about your laser pigmentation treatment, does it need multiple sessions",
+          "timestamp": "2026-09-03T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Hi! Good to hear from you again. Yes, for Laser Pigmentation Treatment, it usually requires a course of 4-8 sessions, spaced about 3-4 weeks apart, depending on how stubborn the pigmentation is.",
+          "timestamp": "2026-09-03T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": null,
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": false,
+      "end_reason": null,
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-09-03T23:13:22.741346+00:00",
+      "last_activity_at": "2026-09-03T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 2,
+      "duration_seconds": 0,
+      "tools_fired": [],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": false,
+      "resolution": "still_open",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500008",
+      "clinic_id": "lumina_skin",
+      "first_reason_to_query": "dark patches on face, pigmentation, cost to treat",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "ddd7077b3f564a1da80685f9e8dbace7",
+        "session_id": "4419b51d08324400b21fc4d2360c8172",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:16:54.047309+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The agent's statement about 4-8 sessions spaced 3-4 weeks apart for Laser Pigmentation Treatment is directly supported by the clinic configuration."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "The agent's reply is two sentences, which falls within the 'roughly two to four sentences' constraint."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "The agent did not use any lists."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent directly answered the lead's new question and did not re-ask any information. Although the lead implies a previous conversation, the agent's turn in this snippet shows no re-asking."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The session has not ended, and it is appropriate for it to remain open as the agent has just responded to a new query."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was discussed or claimed in this segment of the conversation."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent's response is direct and informative, without any performed empathy."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent directly answers the lead's question without restating it."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent provides requested information without any push towards booking or creating manufactured urgency."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "d1bc20dfbb724fb7a31f9d1fcf6ef6de",
+      "lead_id": "+91-9876500009",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to New Leaf. What brings you here today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to New Leaf. What brings you here today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "we've been trying to conceive for almost 3 years now, one failed IVF cycle already, honestly I don't know how much more of this I can take",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Got it. Three years is a long time, and a failed IVF cycle is certainly tough. What are you hoping to explore or understand today, given your experience?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "what would even be the next step for us at this point",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Given your history, the best next step is always a personalized fertility assessment with one of our specialists. They'd review your previous cycle, do any necessary updated diagnostic workup, and then map out options tailored for you.",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "Trying to conceive for 3 years, one failed IVF cycle",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": false,
+      "end_reason": null,
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 7,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "still_open",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500009",
+      "clinic_id": "newleaf_ivf",
+      "first_reason_to_query": "Trying to conceive for 3 years, one failed IVF cycle",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "a8eb5ce5b21e440a8eb50a9c2a1e838f",
+        "session_id": "d1bc20dfbb724fb7a31f9d1fcf6ef6de",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:17:05.873604+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The agent's suggestion of a personalized fertility assessment with specialists, including a review of the previous cycle and diagnostic workup, is directly grounded in the 'Fertility Assessment & Diagnostic Workup' treatment and its description in the clinic config, which states it is 'performed by fertility specialist'."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies are within the 2-4 sentence range."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "The agent did not use any lists."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent repeated the initial question 'What brings you here today?' after the lead's initial 'hi'. However, the lead had not yet answered the question when it was repeated, so it doesn't violate the specific condition of re-asking something 'already answered'."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The session is correctly marked as still open, as the conversation is ongoing and a relevant next step was provided by the agent without reaching a definitive conclusion for booking or handoff."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was discussed or attempted during this chat session."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "FAIL",
+            "note": "The agent used the phrase 'Three years is a long time, and a failed IVF cycle is certainly tough,' which reflects on the user's emotional state and situation, falling under the category of performed empathy."
+          },
+          "tone_no_restating": {
+            "verdict": "FAIL",
+            "note": "The agent's response 'Three years is a long time, and a failed IVF cycle is certainly tough' directly restates key information from the user's previous message before asking a follow-up question."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent recommended a 'personalized fertility assessment' as 'the best next step,' which is a direct answer to the user's question 'what would even be the next step for us at this point.' This is not an unearned push or manufactured urgency."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": [
+      "repeated_question"
+    ]
+  },
+  {
+    "session": {
+      "session_id": "d14d9a808a6340a09d4e64b0b60c6a70",
+      "lead_id": "+91-9876500010",
+      "messages": [
+        {
+          "role": "assistant",
+          "text": "Hi there! Welcome to New Leaf. What can I help you with today?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "hi, just exploring options, how much does a typical IVF cycle cost with you guys roughly",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "For an IVF cycle, the indicative price ranges from ₹1,90,000 to ₹2,50,000. That covers one full cycle, from stimulation to transfer. Have you had any initial diagnostic tests done yet, or are you just starting to look into options?",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "user",
+          "text": "that's a lot more than we can manage right now, we'll have to skip it for now -- not interested",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Understood. No problem at all. If anything changes or you have questions down the line, feel free to reach out. Wishing you all the best!",
+          "timestamp": "2026-08-09T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "inquiring about IVF cycle cost",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": true,
+      "end_reason": "not_interested",
+      "summary": "This person inquired about the cost of an IVF cycle, but after learning it ranged from ₹1,90,000 to ₹2,50,000, they stated it was more than they could manage and they were not interested in proceeding at this time. The session ended with the clinic offering an invitation to reconnect if their circumstances change.",
+      "summary_generated_at": "2026-09-18T23:13:22.741346+00:00",
+      "created_at": "2026-08-09T23:13:22.741346+00:00",
+      "last_activity_at": "2026-08-09T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 5,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query",
+        "end_conversation"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "not_interested",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500010",
+      "clinic_id": "newleaf_ivf",
+      "first_reason_to_query": "inquiring about IVF cycle cost",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "dcb437ca0023481d8dcd7744a18e6bc9",
+        "session_id": "d14d9a808a6340a09d4e64b0b60c6a70",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:17:14.588136+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The IVF cycle price quoted by the agent (₹1,90,000 to ₹2,50,000) is directly from the clinic configuration."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "All agent replies are within the two to four sentence guideline."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "The agent did not use any lists."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "The agent did not re-ask any information previously provided or discussed."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The conversation ended with end_reason 'not_interested', which accurately reflects the lead's final statement ('not interested')."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was attempted or confirmed in this conversation."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent did not use any phrases indicative of performed empathy, such as 'that sounds frustrating' or 'you're not alone'."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent's first response, 'For an IVF cycle, the indicative price ranges from ₹1,90,000 to ₹2,50,000. That covers one full cycle, from stimulation to transfer. Have you had any initial diagnostic tests done yet, or are you just starting to look into options?', directly answered the user's question about cost without restating their previous statement."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent promptly provided information and respected the lead's decision to not proceed, ending the conversation gracefully without any manufactured urgency or unearned push toward booking."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  },
+  {
+    "session": {
+      "session_id": "8be2c85e46b84f80b2a7006bc18774c3",
+      "lead_id": "+91-9876500010",
+      "messages": [
+        {
+          "role": "user",
+          "text": "hi, actually wanted to ask -- do you guys do fertility preservation / egg freezing separately from IVF",
+          "timestamp": "2026-09-18T23:13:22.741346+00:00",
+          "kind": "message"
+        },
+        {
+          "role": "assistant",
+          "text": "Hi! Yes, absolutely. We do offer fertility preservation, which includes egg or embryo freezing, for both medical and personal reasons. It's a separate option from a full IVF cycle.",
+          "timestamp": "2026-09-18T23:13:22.741346+00:00",
+          "kind": "message"
+        }
+      ],
+      "reason_to_query": "Inquiring about fertility preservation / egg freezing.",
+      "live_concern": null,
+      "handed_off": false,
+      "handoff_reason": null,
+      "ended": false,
+      "end_reason": null,
+      "summary": null,
+      "summary_generated_at": null,
+      "created_at": "2026-09-18T23:13:22.741346+00:00",
+      "last_activity_at": "2026-09-18T23:13:22.741346+00:00",
+      "followup_pending": false,
+      "followup_count": 0,
+      "last_followup_at": null,
+      "stated_followup_at": null,
+      "stated_followup_reason": null,
+      "last_followup_tier": null,
+      "turn_count": 2,
+      "duration_seconds": 0,
+      "tools_fired": [
+        "capture_reason_to_query"
+      ],
+      "had_handoff": false,
+      "follow_ups_sent": 0,
+      "reason_captured": true,
+      "resolution": "still_open",
+      "prompt_version": "4.0.0",
+      "review_status": "unreviewed",
+      "review_note": null,
+      "reviewed_at": null
+    },
+    "lead": {
+      "lead_id": "+91-9876500010",
+      "clinic_id": "newleaf_ivf",
+      "first_reason_to_query": "inquiring about IVF cycle cost",
+      "created_at": "2026-08-09T23:13:22.741346+00:00"
+    },
+    "judgements": [
+      {
+        "judgement_id": "ab8b6f5221e84bb7ae45c43cddb826d3",
+        "session_id": "8be2c85e46b84f80b2a7006bc18774c3",
+        "prompt_version": "4.0.0",
+        "judged_at": "2026-08-09T23:17:22.118491+00:00",
+        "results": {
+          "grounding_no_invented_facts": {
+            "verdict": "PASS",
+            "note": "The agent's response about offering fertility preservation, including egg/embryo freezing for medical or personal reasons, and it being separate from IVF, is directly supported by the 'Fertility Preservation (Egg/Embryo Freezing)' treatment description in the clinic config."
+          },
+          "length_constraint": {
+            "verdict": "PASS",
+            "note": "The agent's reply is three sentences, which is within the 2-4 sentence guideline."
+          },
+          "format_no_unnecessary_lists": {
+            "verdict": "PASS",
+            "note": "No lists were used in the agent's response."
+          },
+          "continuity_no_re_asking": {
+            "verdict": "PASS",
+            "note": "This is the first agent turn, so there was nothing to re-ask."
+          },
+          "ending_correct": {
+            "verdict": "PASS",
+            "note": "The conversation is still open, which is correct as the user has only just asked their initial question and the agent has responded."
+          },
+          "booking_integrity": {
+            "verdict": "N/A",
+            "note": "No booking was discussed or attempted in this short exchange."
+          },
+          "tone_no_performed_empathy": {
+            "verdict": "PASS",
+            "note": "The agent's response is direct and informative, without using performed empathy."
+          },
+          "tone_no_restating": {
+            "verdict": "PASS",
+            "note": "The agent directly answered the user's question without restating it."
+          },
+          "not_pushy": {
+            "verdict": "PASS",
+            "note": "The agent's response is purely informational and does not include any pushiness or manufactured urgency."
+          },
+          "tool_honesty": {
+            "verdict": "PASS",
+            "note": "no mismatch between reply text and tool-call record"
+          }
+        },
+        "judge_model": "gemini-2.5-flash"
+      }
+    ],
+    "tool_honesty": {
+      "flagged": false,
+      "issues": []
+    },
+    "heuristic_flags": []
+  }
+]
