@@ -4,6 +4,12 @@ The template below is the prompt text used as-is. The <opening> block is not par
 template -- it's only appended on the first turn (see build_system_prompt), the same way the
 original prompt handled it: on later turns "they haven't said anything yet" would be false and
 would confuse the model into re-greeting mid-conversation.
+
+Phase 2 adds two more conditional blocks, following that same append-only-when-relevant pattern:
+<reengage_open> (only when the gap since the lead's last message exceeds
+REENGAGE_ACKNOWLEDGE_THRESHOLD, checked by engine.py) and <earlier_contact> + <reengage_new>
+(always together, only on a brand new session for a returning lead). No other prompt text changes
+in this phase.
 """
 
 _TEMPLATE = """<system_prompt>
@@ -98,6 +104,30 @@ _OPENING_ADDENDUM = """
 This person has just arrived from an ad, form, or enquiry—they haven't said anything yet. Open the conversation: greet them, say which clinic you're from, and ask openly what brought them here. Don't presume a specific concern, don't ask a leading or closed question, and keep it to a line or two.
 </opening>"""
 
+_REENGAGE_OPEN_ADDENDUM = """
+
+<reengage_open>
+It's been a while since this person last messaged you. Everything they've already told you is in
+the conversation above -- don't re-ask any of it, and don't greet them like a new lead. A brief,
+natural acknowledgment of the gap fits here if it comes easily, but don't make a thing of it; often
+it's better to just pick up where things left off.
+</reengage_open>"""
+
+_EARLIER_CONTACT_BLOCK = """
+
+<earlier_contact>
+{context}
+</earlier_contact>"""
+
+_REENGAGE_NEW_ADDENDUM = """
+
+<reengage_new>
+This person has contacted the clinic before -- what they discussed previously is summarised above.
+This is a NEW enquiry, though, so treat it as its own thing: don't assume it's about the earlier
+concern, and don't open by asking how the previous one went. If the earlier history turns out to be
+relevant, use it naturally; otherwise let them tell you what's going on this time.
+</reengage_new>"""
+
 _CLOSING_TAG = "\n\n</system_prompt>"
 
 
@@ -115,11 +145,23 @@ def _format_treatments(treatments):
     return "\n\n".join(blocks)
 
 
-def build_system_prompt(clinic_config, is_first_turn):
-    """clinic_config is a dict loaded from clinics/<id>.json. is_first_turn=True inserts the
-    <opening> block (before the closing </system_prompt> tag), used only when the agent is about
-    to greet a lead who hasn't said anything yet -- on later turns that block would be describing
-    a false premise, so it's omitted rather than left in permanently."""
+def build_system_prompt(
+    clinic_config,
+    is_first_turn=False,
+    reengage_gap_note=False,
+    reengage_new_context=None,
+):
+    """clinic_config is a dict loaded from clinics/<id>.json.
+
+    The three conditional blocks are mutually exclusive by construction (routing.py only ever
+    produces one of OPEN / REENGAGE_OPEN / REENGAGE_NEW for a given turn):
+    - is_first_turn=True: OPEN's proactive greeting (Phase 1 behaviour, unchanged).
+    - reengage_gap_note=True: REENGAGE_OPEN, and only once the gap since the lead's last message
+      exceeds REENGAGE_ACKNOWLEDGE_THRESHOLD (engine.py decides that, not this function).
+    - reengage_new_context is not None: REENGAGE_NEW. The string is the assembled "earlier
+      contact" block (may be empty if no prior session had anything to summarize); the
+      <reengage_new> instruction block is always appended in this case regardless.
+    """
     prompt = _TEMPLATE.format(
         clinic_name=clinic_config["clinic_name"],
         clinic_about=clinic_config["about"],
@@ -128,4 +170,10 @@ def build_system_prompt(clinic_config, is_first_turn):
     )
     if is_first_turn:
         prompt += _OPENING_ADDENDUM
+    elif reengage_new_context is not None:
+        if reengage_new_context:
+            prompt += _EARLIER_CONTACT_BLOCK.format(context=reengage_new_context)
+        prompt += _REENGAGE_NEW_ADDENDUM
+    elif reengage_gap_note:
+        prompt += _REENGAGE_OPEN_ADDENDUM
     return prompt + _CLOSING_TAG

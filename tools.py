@@ -10,9 +10,14 @@ and each tool as an optional object field gets both reliably in one call, and is
 *more* mechanical way to enforce "the tool must actually fire, not just be described in prose" --
 see the SAFETY section of the prompt.
 
-Tool-call side effects mutate a conversation dict in place (see store.py for its shape); engine.py
+Tool-call side effects mutate a session dict in place (see store.py for its shape); engine.py
 persists the dict after each turn. The "capture_reason_to_query fires once" rule is enforced here
-in code, not left to the prompt alone -- a second call is a silent no-op.
+in code, not left to the prompt alone -- a second call within the same session is a silent no-op.
+
+Phase 2: capture_reason_to_query writes session["reason_to_query"] (once per session, same rule as
+before). Propagating that to leads.first_reason_to_query the first time a lead ever captures a
+reason is engine.py's job, not this module's -- apply_tool_calls only ever sees one session's dict,
+not the lead record.
 """
 
 HANDOFF_REASONS = {"emergency", "crisis", "clinical_judgment_needed", "requested"}
@@ -49,7 +54,7 @@ RESPONSE_SCHEMA = {
             "type": "OBJECT",
             "nullable": True,
             "description": (
-                "Set once per conversation, the first time you have a meaningful sense of what "
+                "Set once per session, the first time you have a meaningful sense of what "
                 "brought this lead here -- not on 'hi' or a one-word reply. Omit on every other "
                 "turn; setting it again after the first time has no effect."
             ),
@@ -88,44 +93,44 @@ RESPONSE_SCHEMA = {
 }
 
 
-def _apply_one(name, args, conversation):
+def _apply_one(name, args, session):
     if name == "flag_for_human_handoff":
         reason = args.get("reason")
         if reason not in HANDOFF_REASONS:
             return False
-        conversation["handed_off"] = True
-        conversation["handoff_reason"] = reason
+        session["handed_off"] = True
+        session["handoff_reason"] = reason
         return True
 
     if name == "capture_reason_to_query":
-        if not conversation.get("opening_reason_to_query"):
-            conversation["opening_reason_to_query"] = args.get("text", "")
+        if not session.get("reason_to_query"):
+            session["reason_to_query"] = args.get("text", "")
         return True
 
     if name == "update_live_concern":
-        conversation["live_concern"] = args.get("text", "")
+        session["live_concern"] = args.get("text", "")
         return True
 
     if name == "end_conversation":
         reason = args.get("reason")
         if reason not in END_REASONS:
             return False
-        conversation["ended"] = True
-        conversation["end_reason"] = reason
+        session["ended"] = True
+        session["end_reason"] = reason
         return True
 
     return False
 
 
-def apply_tool_calls(parsed_response, conversation):
+def apply_tool_calls(parsed_response, session):
     """parsed_response is the dict decoded from the model's structured JSON output. Mutates
-    `conversation` in place and returns a list of {name, args, applied} records, one per tool
-    field that was actually present in the response, for logging and the rubric harness."""
+    `session` in place and returns a list of {name, args, applied} records, one per tool field
+    that was actually present in the response, for logging and the rubric harness."""
     tool_calls = []
     for name in TOOL_KEYS:
         args = parsed_response.get(name)
         if not args:
             continue
-        applied = _apply_one(name, args, conversation)
+        applied = _apply_one(name, args, session)
         tool_calls.append({"name": name, "args": args, "applied": applied})
     return tool_calls
