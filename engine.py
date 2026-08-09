@@ -161,7 +161,7 @@ def send_turn(lead_id, clinic_id, user_text=None, db_path=None, now=None):
 
         parsed = json.loads(response.text) if response.text else {}
         reply_text = (parsed.get("reply") or "").strip()
-        tool_calls = tools.apply_tool_calls(parsed, session)
+        tool_calls = tools.apply_tool_calls(parsed, session, now)
 
         captured_this_turn = any(
             tc["name"] == "capture_reason_to_query" and tc["applied"] for tc in tool_calls
