@@ -26,6 +26,15 @@ message (Phase 2's rendered history), so asking for an hours offset it can estim
 48) is far more reliably computable and appliable in code (now + timedelta(hours=...)) than parsing
 a free-text date/time string would be. Applying it needs `now`, unlike the other three tools, so
 apply_tool_calls() takes `now` as a parameter -- harmless for the tools that ignore it.
+
+Phase 4: get_appointment_details and create_booking are declared here (same RESPONSE_SCHEMA) but
+are NOT applied by apply_tool_calls() below -- they don't fit the fire-and-forget pattern the other
+five tools use. Both need a real result (actual slot times; actual booking success/failure) folded
+back into the SAME reply, or the model would either invent slot times or claim a booking that may
+not have happened -- exactly the two failure modes the Phase 4 spec calls out from testing. See
+appointments.py and engine.py's send_turn for the bounded second-call mechanism that handles them;
+REDUCED_RESPONSE_SCHEMA below is what that second call uses, deliberately excluding both so a turn
+can never chain more than one extra round-trip.
 """
 
 from datetime import timedelta
@@ -40,6 +49,11 @@ TOOL_KEYS = [
     "end_conversation",
     "schedule_followup_at",
 ]
+
+# Round-trip tools: query/action tools whose result must inform the SAME reply, handled specially
+# by appointments.py + engine.py rather than by apply_tool_calls(). Not in TOOL_KEYS, and excluded
+# from REDUCED_RESPONSE_SCHEMA (see below) so a turn can chain at most one extra call.
+ROUND_TRIP_TOOL_KEYS = ["get_appointment_details", "create_booking"]
 
 RESPONSE_SCHEMA = {
     "type": "OBJECT",
@@ -125,7 +139,66 @@ RESPONSE_SCHEMA = {
             },
             "required": ["when_hours_from_now", "reason"],
         },
+        "get_appointment_details": {
+            "type": "OBJECT",
+            "nullable": True,
+            "description": (
+                "Look up REAL appointment availability, plus this clinic's actual locations and "
+                "doctors. Call this whenever someone is ready to book, or asks what locations/"
+                "doctors exist, or wants specific times -- never invent slots, locations, or "
+                "doctors; this is the only source of truth for them. All fields optional -- omit "
+                "any you don't need to narrow the search by."
+            ),
+            "properties": {
+                "location": {
+                    "type": "STRING",
+                    "description": "Location name or area the lead mentioned, if any (e.g. 'Andheri'). Omit to search all locations.",
+                },
+                "doctor": {
+                    "type": "STRING",
+                    "description": "Doctor name the lead mentioned, if any. Omit to search all doctors.",
+                },
+                "date_from_days_from_now": {
+                    "type": "NUMBER",
+                    "description": "Start of the search window, in days from today (0 = today). Omit for 'as soon as possible'.",
+                },
+                "date_to_days_from_now": {
+                    "type": "NUMBER",
+                    "description": "End of the search window, in days from today. Omit for a broad ~2 week search.",
+                },
+            },
+            "required": [],
+        },
+        "create_booking": {
+            "type": "OBJECT",
+            "nullable": True,
+            "description": (
+                "Actually books a specific slot. Only call this once the lead has picked a "
+                "specific slot you offered them from a REAL get_appointment_details result, and "
+                "given their name and phone number. Never call this to 'try' a slot speculatively "
+                "-- a booking only exists once this returns a confirmation."
+            ),
+            "properties": {
+                "slot_id": {
+                    "type": "STRING",
+                    "description": "The exact slot_id of the slot they picked, from a get_appointment_details result -- never a slot_id you haven't actually seen returned.",
+                },
+                "lead_name": {"type": "STRING"},
+                "lead_phone": {"type": "STRING"},
+            },
+            "required": ["slot_id", "lead_name", "lead_phone"],
+        },
     },
+    "required": ["reply"],
+}
+
+# The second call in a round-trip turn (see appointments.py) uses this instead of RESPONSE_SCHEMA
+# -- same shape minus the two round-trip fields, so the model can't chain a second lookup/booking
+# within the same turn. It already has the result it asked for; this call is for turning that
+# into the actual reply (and, if it also wants to e.g. capture_reason_to_query, still can).
+REDUCED_RESPONSE_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {k: v for k, v in RESPONSE_SCHEMA["properties"].items() if k not in ROUND_TRIP_TOOL_KEYS},
     "required": ["reply"],
 }
 
