@@ -35,7 +35,9 @@ import string
 import uuid
 from datetime import datetime, timedelta, timezone
 
-DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "iris.db")
+DEFAULT_DB_PATH = os.environ.get(
+    "IRIS_DB_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "iris.db")
+)
 
 # Excludes visually-confusable characters (0/O, 1/I/L) -- booking_id is read back to a lead in a
 # chat, so it needs to survive being typed back correctly, not just be unique.

@@ -158,9 +158,12 @@ not_interested, still_open, and one staleness-triggered idle_timeout, including 
 via REENGAGE_NEW) and judged in full with `judge.py`. Two files are committed:
 
 - `demo_data/demo.db` -- the actual SQLite database this run produced, **force-added** despite the
-  repo's general `*.db` gitignore rule specifically so it can be pointed at directly: copy or
-  symlink it to `iris.db` (or pass its path to `store.get_connection()`) and `streamlit run app.py`
-  shows real, already-judged sessions in the Dashboard tab immediately, no setup required.
+  repo's general `*.db` gitignore rule specifically so it can be pointed at directly:
+  `IRIS_DB_PATH=demo_data/demo.db streamlit run app.py` shows real, already-judged sessions in the
+  Dashboard tab immediately, no setup and no need to touch your own `iris.db`.
+  `store.DEFAULT_DB_PATH` reads the `IRIS_DB_PATH` env var (falling back to `iris.db` as before)
+  for exactly this reason -- pointing the whole app at a different database shouldn't require
+  overwriting the one you're actually using.
 - `demo_data/demo_sessions.json` -- the same 15 sessions (messages, tool calls, derived fields,
   judge verdicts, the deterministic `tool_honesty_check` result, heuristic flags) as a plain,
   diffable export, for anyone reading the repo without running anything.
