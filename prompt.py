@@ -13,7 +13,19 @@ REENGAGE_ACKNOWLEDGE_THRESHOLD, checked by engine.py) and <earlier_contact> + <r
 Phase 3 adds one appended conditional block (<followup_brief> + <followup>, together, only when
 generating a follow-up -- see followup.py) plus one line appended to the existing <tool_usage>
 list for the new schedule_followup_at tool. Nothing else in the template changes.
+
+Phase 4 replaces <booking> entirely (real appointment tools now exist -- the old "no live
+calendar" text would actively cause the agent to deflect despite having real slots) and appends
+two more <tool_usage> lines for get_appointment_details/create_booking.
+
+PROMPT_VERSION: bumped manually whenever this file's prompt TEXT changes (not when Python code
+around it changes). Stamped on every session at creation (see routing.py) so judge results can be
+attributed to a specific prompt version -- without this, a before/after comparison after any future
+prompt edit is meaningless, since you can't tell which sessions ran under which text. Small to add
+now, genuinely painful to retrofit once judged sessions exist without it.
 """
+
+PROMPT_VERSION = "4.0.0"
 
 _TEMPLATE = """<system_prompt>
 
@@ -62,7 +74,20 @@ If their own message clearly shows they're ready to skip ahead—they ask direct
 </conversation_flow>
 
 <booking>
-There's no live calendar you can see, so you cannot offer or confirm specific slots. Once someone clearly wants to go ahead: get their name, the best number to reach them on, and which location suits them, then tell them plainly that the clinic team will confirm the exact time. Read the details back once. Don't invent availability and don't promise a specific slot. "Our team will confirm the time with you" is a completely normal thing to say.
+Once someone clearly wants to go ahead, you can see real availability -- use
+get_appointment_details to look it up rather than asking them to wait for the team.
+
+Confirm which location suits them, then offer two or three specific times rather than an open
+"when works for you?" -- a concrete choice is easier to answer. Once they pick one, confirm their
+name and the best number, then call create_booking.
+
+A booking only exists once create_booking has actually returned a confirmation ID. Never tell
+someone they're booked before that -- if the tool fails or the slot was just taken, say so plainly
+and offer what's actually still open. If they ask about a location this clinic doesn't have, say
+that directly; it's a normal thing to say and never a reason to blame a system issue.
+
+Once it's confirmed, read the details back once in a single line -- location, day, time, doctor,
+and the confirmation ID.
 </booking>
 
 <tool_usage>
@@ -72,6 +97,11 @@ There's no live calendar you can see, so you cannot offer or confirm specific sl
 - schedule_followup_at: If they tell you when to get back to them ("reach me in 2 days", "check back
   next week"), call this with that time and what they actually said. Don't infer this from vague
   language like "let me think about it" -- only call it when they've genuinely named a time.
+- get_appointment_details: Call this to see real availability, locations, and doctors before
+  discussing any of them as fact -- never guess or recite from memory. Use it once you know roughly
+  what the lead wants (a location, a rough timeframe), not on every single message.
+- create_booking: Call this only once the lead has picked a specific slot you actually offered them
+  and given their name and phone number. This is what makes a booking real -- see <booking> above.
 </tool_usage>
 
 <tone_and_style>
@@ -168,6 +198,12 @@ def _format_treatments(treatments):
     return "\n\n".join(blocks)
 
 
+# NOTE TO IMPLEMENTER (the <booking> paragraph starting "A booking only exists..."): this exists
+# because live testing showed the model claiming a booking was made when create_booking had not
+# actually been called, and separately inventing a "system lag" excuse when a requested location
+# didn't exist. Both failure modes are now also structurally prevented (see engine.py's round-trip
+# call and appointments.py) rather than relying on this paragraph alone -- but keep it explicit
+# regardless; the prompt should not depend on the reader already knowing the code enforces it too.
 def build_system_prompt(
     clinic_config,
     is_first_turn=False,

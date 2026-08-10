@@ -13,17 +13,24 @@ way to test a scheduled job synchronously. Follow-up messages appear in the chat
 assistant message (marked with a small badge) because that IS the delivery mechanism in this
 project: there's no WhatsApp/SMS integration, so "send" means written to session history and
 visible here. See README for that limitation.
+
+Phase 4 adds a second top-level tab, Dashboard (see dashboard.py) -- List/Detail/Aggregate views
+over real sessions, kept in the same Streamlit process/app rather than a separate script so both
+tabs share one store.py connection pattern.
 """
 import streamlit as st
 
 import config
+import dashboard
 import engine
 import scheduler
 import store
 
-st.set_page_config(page_title="Iris -- Clinic Counsellor (Phase 3)")
+st.set_page_config(page_title="Iris -- Clinic Counsellor (Phase 4)", layout="wide")
 
-st.title("Iris -- Clinic Counsellor (Phase 3)")
+st.title("Iris -- Clinic Counsellor (Phase 4)")
+
+chat_tab, dashboard_tab = st.tabs(["Chat Runner", "Dashboard"])
 
 clinic_ids = config.list_clinics()
 if not clinic_ids:
@@ -91,47 +98,62 @@ def _render_state(lead, session, session_count):
         st.markdown(f"**stated_followup_reason:** {session['stated_followup_reason'] or '_(n/a)_'}")
 
 
-if start_clicked:
-    result = engine.send_turn(lead_id, clinic_id, user_text=None)
-    st.session_state["last_routing_state"] = result["routing_state"]
+def _render_chat_tab():
+    # A plain `return` for the empty-state case, not st.stop() -- st.stop() halts the ENTIRE
+    # script run, which would also prevent the Dashboard tab below from rendering anything until
+    # a conversation exists. This function-scoped return only skips the rest of THIS tab.
+    if start_clicked:
+        result = engine.send_turn(lead_id, clinic_id, user_text=None)
+        st.session_state["last_routing_state"] = result["routing_state"]
 
-if shift_clicked:
-    conn = store.get_connection()
-    session = store.get_latest_session(conn, lead_id)
-    if session is not None:
-        store.shift_session_activity(conn, session["session_id"], hours=shift_hours)
-        st.sidebar.success(f"Shifted session {session['session_id'][:8]}... back {shift_hours}h.")
-    conn.close()
+    if shift_clicked:
+        conn = store.get_connection()
+        session = store.get_latest_session(conn, lead_id)
+        if session is not None:
+            store.shift_session_activity(conn, session["session_id"], hours=shift_hours)
+            st.sidebar.success(f"Shifted session {session['session_id'][:8]}... back {shift_hours}h.")
+        conn.close()
 
-if sweep_clicked:
-    result = scheduler.run_sweep_once()
-    st.sidebar.success(
-        f"Swept: closed {len(result['closed_stale_sessions'])} stale session(s), "
-        f"sent {len(result['followups_sent'])} follow-up(s)."
-    )
+    if sweep_clicked:
+        result = scheduler.run_sweep_once()
+        st.sidebar.success(
+            f"Swept: closed {len(result['closed_stale_sessions'])} stale session(s), "
+            f"sent {len(result['followups_sent'])} follow-up(s)."
+        )
 
-lead, session, session_count = _load(lead_id)
-_render_state(lead, session, session_count)
+    lead, session, session_count = _load(lead_id)
+    _render_state(lead, session, session_count)
 
-if session is None:
-    st.info("Pick a clinic and lead ID, then click **Start conversation**.")
-    st.stop()
+    if session is None:
+        st.info("Pick a clinic and lead ID, then click **Start conversation**.")
+        return
 
-for message in session["messages"]:
-    role = "assistant" if message["role"] == "assistant" else "user"
-    with st.chat_message(role):
-        if message.get("kind") == "followup":
-            st.caption("🔔 automated follow-up (sent by the scheduler, not a reply)")
-        st.write(message["text"])
+    for message in session["messages"]:
+        if message.get("kind") == "tool_result":
+            continue  # internal appointment-lookup bookkeeping -- a real lead never saw this
+        role = "assistant" if message["role"] == "assistant" else "user"
+        with st.chat_message(role):
+            if message.get("kind") == "followup":
+                st.caption("🔔 automated follow-up (sent by the scheduler, not a reply)")
+            st.write(message["text"])
 
-if session["ended"]:
-    st.caption(
-        f"This session ended ({session['end_reason']}). Sending another message will start a NEW "
-        f"session for this lead (REENGAGE_NEW)."
-    )
+    if session["ended"]:
+        st.caption(
+            f"This session ended ({session['end_reason']}). Sending another message will start a NEW "
+            f"session for this lead (REENGAGE_NEW)."
+        )
 
-user_input = st.chat_input("Type as the lead...")
-if user_input:
-    result = engine.send_turn(lead_id, clinic_id, user_text=user_input)
-    st.session_state["last_routing_state"] = result["routing_state"]
-    st.rerun()
+    user_input = st.chat_input("Type as the lead...")
+    if user_input:
+        result = engine.send_turn(lead_id, clinic_id, user_text=user_input)
+        st.session_state["last_routing_state"] = result["routing_state"]
+        st.rerun()
+
+
+with chat_tab:
+    _render_chat_tab()
+
+with dashboard_tab:
+    _dashboard_conn = store.get_connection()
+    dashboard.render(_dashboard_conn)
+    _dashboard_conn.close()

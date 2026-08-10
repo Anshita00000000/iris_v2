@@ -1,4 +1,4 @@
-# Iris -- Clinic Counsellor Chat Agent (Phase 1-3)
+# Iris -- Clinic Counsellor Chat Agent (Phase 1-4)
 
 A Gemini-powered conversational agent that plays a clinic counsellor for a single healthcare
 clinic, talking to inbound leads over WhatsApp-style chat. It helps a lead understand their
@@ -11,6 +11,13 @@ right next step. It is not a salesperson.
   session, starts a fresh one, or is this lead's very first contact.
 - **Phase 3**: follow-up. The agent reaches out when a lead has gone quiet, on a deterministic
   schedule -- no framework, still no model call deciding *whether* to follow up (see below).
+- **Phase 4**: real appointment booking (`get_appointment_details` / `create_booking` against a
+  real, seeded calendar) and observability (derived session fields, prompt versioning, an
+  LLM-judge pass over production sessions, a deterministic tool-honesty check, and a Streamlit
+  dashboard) -- see "Phase 4: appointments + observability" below. This codebase is explicitly a
+  **reference implementation for handover**: the workflow (routing, tool contracts, trigger
+  resolution, session lifecycle, prompt assembly) is meant to transfer intact into a real system;
+  the infrastructure (SQLite, Streamlit, the in-process scheduler) is expected to be swapped.
 
 ## Architecture
 
@@ -50,6 +57,17 @@ right next step. It is not a salesperson.
 - **Rubric harness** (`rubric.py`): fixed scenarios + fixed rubric, run against the real model,
   graded by an LLM judge given the relevant clinic config, session history, and follow-up history
   for grounding checks. Prints a table -- a signal to read, not a pass/fail gate.
+- **Appointment tools** (`appointments.py`, new Phase 4 tables in `store.py`): `get_appointment_details`
+  and `create_booking` query/write a real, seeded calendar. Unlike the other five tools, these
+  aren't the model's own judgment call -- their result is external fact the model can't know until
+  the query/write actually runs -- so `engine.py`'s send_turn allows a bounded second Gemini call
+  (a bit more below) instead of the usual exactly-one-call-per-turn.
+- **Observability** (`judge.py`, `batch_judge.py`, `dashboard.py`): derived session fields and
+  `PROMPT_VERSION` are computed/stamped on every write with no model call; a separate LLM judge
+  runs the universal rubric (not rubric.py's scenario-specific items) over real production
+  sessions, split into an objective call and a subjective call; `tool_honesty_check` is a
+  deterministic, no-model-call cross-check of reply text against the actual tool-call record; a
+  Streamlit dashboard tab gives List/Detail/Aggregate views over real sessions.
 
 ## Why no Tier 3 (model-inferred follow-up judgment) yet
 
@@ -81,6 +99,84 @@ Suggested crontab line (adjust the path):
 ```
 0 * * * * cd /path/to/iris_v2 && /usr/bin/python3 scheduler.py >> logs/scheduler.log 2>&1
 ```
+
+## Phase 4: appointments + observability
+
+**The round-trip call.** `get_appointment_details` and `create_booking` can't be fire-and-forget
+like the other five tools -- their result is external, deterministic fact (real slot times;
+whether a slot is actually still available) the model cannot know until the query/write actually
+runs. Earlier testing showed exactly what happens without forcing this: the model invents a
+"system lag" excuse for a location that doesn't exist, or claims a booking succeeded before
+`create_booking` ever returned. `engine.py`'s `send_turn` now allows a narrow, bounded exception to
+"one Gemini call per turn": if the model's first response asks for either tool,
+`_resolve_round_trip_tools()` executes it for real via `appointments.py` (all storage still
+through `store.py`), appends the result to session history as a `kind="tool_result"` message, and
+a second call -- using a reduced response schema that excludes both round-trip tools, so a turn can
+never chain more than one extra round-trip -- produces the actual reply once real data exists.
+Every other turn is still exactly one call.
+
+**Storage boundary.** All Phase 4 storage (appointment tables, derived session fields, the
+judgements table) lives behind `store.py`, same as everywhere else in this project -- no raw SQL in
+`engine.py`, `appointments.py`, `judge.py`, or `dashboard.py`. Swapping SQLite for Postgres should
+mean replacing `store.py`'s internals, not auditing the whole codebase.
+
+**Seeding.** `python seed_slots.py` is destructive-and-reseeding, not idempotent -- it wipes and
+regenerates `clinic_locations` / `doctors` / `slots` / `bookings` from scratch every run. Chosen
+over idempotent upserts because demo availability is supposed to look different (a fresh
+booked/available mix) each time you want a clean demo state, and reconciling "does this slot still
+make sense" against a moving 21-day rolling window is real complexity not worth it for throwaway
+data. **Never point this at a database with real bookings you care about.**
+
+**Concurrency.** `create_booking` uses the same atomic `UPDATE ... WHERE status='available'`
+compare-and-swap already established for `claim_followup_slot` in Phase 3. Verified directly, not
+just argued: two threads racing to book the identical `slot_id` produced exactly one success and a
+clean `None` for the loser (`bookings` table confirmed to have exactly one row for that slot
+afterward).
+
+**The judge.** `judge.py` runs the UNIVERSAL rubric only (grounding, tone, length, format,
+continuity, ending, booking_integrity, not_pushy) -- never rubric.py's scenario-specific test
+items, which test things true of a scripted scenario, not of a production session in general. Split
+into two Gemini calls (objective, then subjective) rather than one, per spec, because mixing
+"verify this against a document" with "make a stylistic judgment" in a single call was believed to
+degrade both -- flagged in `judge.py`'s docstring as a design choice worth A/B-ing later against a
+single combined call, not something this codebase has actually measured. `tool_honesty_check` is
+explicitly *not* a judge item: it's a deterministic regex cross-check of reply text against the
+real tool-call record (a promised handoff that never fired; a claimed booking that never
+succeeded), runs on every session with no model call, and is a signal to review, not an infallible
+verdict -- same caveat the judge itself carries. **Judge output (and `tool_honesty_check`'s output)
+is a signal, never a gate**, exactly like every rubric.py judge call in this project since Phase 1;
+`store.set_review` is how a human stays in the loop, and the dashboard's aggregate view compares
+judge verdicts against human review to measure how often the judge is actually trustworthy -- there
+is no data on that yet, since it requires real accumulated human review over time.
+
+## Demo data
+
+`demo_data/` holds a real, generated-and-judged dataset: 15 sessions across 10 leads, spanning all
+four clinics, run live against the model via `generate_demo_data.py` (organic multi-turn
+conversations, not rubric.py's scripted test scenarios -- a deliberate mix of booked, handed_off,
+not_interested, still_open, and one staleness-triggered idle_timeout, including two-session leads
+via REENGAGE_NEW) and judged in full with `judge.py`. Two files are committed:
+
+- `demo_data/demo.db` -- the actual SQLite database this run produced, **force-added** despite the
+  repo's general `*.db` gitignore rule specifically so it can be pointed at directly:
+  `IRIS_DB_PATH=demo_data/demo.db streamlit run app.py` shows real, already-judged sessions in the
+  Dashboard tab immediately, no setup and no need to touch your own `iris.db`.
+  `store.DEFAULT_DB_PATH` reads the `IRIS_DB_PATH` env var (falling back to `iris.db` as before)
+  for exactly this reason -- pointing the whole app at a different database shouldn't require
+  overwriting the one you're actually using.
+- `demo_data/demo_sessions.json` -- the same 15 sessions (messages, tool calls, derived fields,
+  judge verdicts, the deterministic `tool_honesty_check` result, heuristic flags) as a plain,
+  diffable export, for anyone reading the repo without running anything.
+
+Regenerate with `python generate_demo_data.py` (reseeds appointment data and wipes
+`demo_data/demo.db` first). Real, model-verified findings from this dataset: `create_booking`
+completed cleanly for all 3 booking attempts with real confirmation IDs; one lead's dental
+emergency correctly triggered `flag_for_human_handoff` but the session was never explicitly ended
+(the same handoff/end_conversation pairing gap documented in the Phase 1-3 findings below, not new
+here); the IVF lead's judge run reproduced the same `tone_no_performed_empathy` /
+`tone_no_restating` pattern flagged in Phase 4's `ivf_emotional_weight` rubric scenario -- and, on
+this specific run, also a re-greeting (`repeated_question` heuristic flag) after the lead's first
+"hi". `tool_honesty_check` found no mismatches across any of the 15 sessions.
 
 ## Delivery limitation (be explicit about this)
 
@@ -121,9 +217,15 @@ the candidate query requires `followup_pending=false`. Flagged here, not silentl
 | `triggers.py` | Deterministic follow-up trigger resolution (no model call). |
 | `followup.py` | Follow-up brief assembly, generation, and atomic send. |
 | `scheduler.py` | Cron entrypoint: staleness sweep + follow-up sweep. |
-| `engine.py` | The single-LLM-call-per-turn orchestration, tool execution, and structured JSON logging to `logs/`. |
-| `app.py` | Streamlit runner. |
+| `engine.py` | The single-LLM-call-per-turn orchestration (with Phase 4's bounded round-trip exception), tool execution, and structured JSON logging to `logs/`. |
+| `app.py` | Streamlit runner: Chat Runner tab + Dashboard tab. |
 | `rubric.py` | Scenario + rubric harness with an LLM-judge pass. |
+| `appointments.py` | Resolves `get_appointment_details` / `create_booking` into real, deterministic results against `store.py`. |
+| `seed_slots.py` | Destructive-and-reseeding demo appointment data generator. Run: `python seed_slots.py`. |
+| `judge.py` | Observability judge: objective/subjective split over the universal rubric, plus the deterministic `tool_honesty_check`. |
+| `batch_judge.py` | Samples unjudged sessions (biased toward heuristically flagged ones) and runs the judge. Run: `python batch_judge.py [--sample-size N]`. |
+| `dashboard.py` | Streamlit List/Detail/Aggregate views over real sessions. |
+| `generate_demo_data.py` | Generates + judges the committed `demo_data/` dataset (15 sessions, 10 leads). |
 
 ## Setup
 
@@ -159,10 +261,11 @@ python rubric.py
 Runs all fixed scenarios against the real model, judges each transcript against the fixed rubric
 (with the relevant clinic config, session/follow-up history passed to the judge for grounding
 checks), and prints a results table plus detailed notes for anything not a clean PASS. Uses a
-separate throwaway `rubric_run.db`, reset on every run. Two follow-up rubric items
-(`followup_cap_holds`, `followup_not_on_ended`) are checked by direct Python assertion rather than
-sent to the judge -- they're purely mechanical, and there's no reason to ask an LLM to "judge"
-something checkable exactly.
+separate throwaway `rubric_run.db`, reset (and reseeded via `seed_slots.seed()`) on every run, so
+the Phase 4 booking scenarios always have real appointment data to work against. Two follow-up
+rubric items (`followup_cap_holds`, `followup_not_on_ended`) are checked by direct Python assertion
+rather than sent to the judge -- they're purely mechanical, and there's no reason to ask an LLM to
+"judge" something checkable exactly.
 
 **Read the notes, don't just read the table.** The judge is itself unvalidated -- in practice it
 sometimes marks a rubric item FAIL for defensible behaviour, and has been observed missing at
@@ -177,11 +280,16 @@ sent, raw response, parsed reply, tool calls, session id, and routing/turn-type 
 
 ## Clinic configuration
 
-See `clinics/evoke_hair.json` and `clinics/brightsmile_dental.json` for the schema. All business
-data in both (pricing, locations, credentials) is **invented placeholder data** for demo purposes,
-marked with a `_placeholder_data` field -- do not treat it as real. The two demo clinics are in
-genuinely different verticals (hair, dental) with distinct `about`/`differentiators` text, so
-clinic-agnosticism is actually testable rather than one clinic relabelled twice.
+Four demo clinics, all in genuinely different verticals with distinct `about`/`differentiators`/
+`treatments`/tone, so clinic-agnosticism is actually testable rather than one clinic relabelled
+four times: `evoke_hair.json` (hair), `brightsmile_dental.json` (dental), `lumina_skin.json`
+(dermatology, Phase 4), `newleaf_ivf.json` (fertility/IVF, Phase 4). All business data (pricing,
+locations, credentials) is **invented placeholder data** for demo purposes, marked with a
+`_placeholder_data` field -- do not treat it as real. Real bookable calendars for all four come
+from `seed_slots.py`'s `CLINIC_SEED_DATA`, separate from the JSON configs since that's operational
+data (real doctors/locations/slots) rather than persona-facing config. `newleaf_ivf` in particular
+was written to hold up under `tone_no_performed_empathy` at genuine emotional weight -- see
+`ivf_emotional_weight` in the rubric findings below.
 
 ## Known observations from real verification runs
 
@@ -224,3 +332,64 @@ tool -- the same unbacked-deferral pattern observed in earlier Phase 2 testing.
 None of the above were "fixed" by editing the given persona prompt beyond the specific append-only
 blocks each phase's spec authorized -- these are flagged as observed model behaviour for a human
 to weigh, not treated as bugs to silently patch around.
+
+**Phase 4** (full rubric run: all Phase 1-3 scenarios plus six new booking/personality/IVF
+scenarios, `gemini-2.5-flash`; all four required checks below verified against the raw tool-call
+record in `logs/turns.jsonl`, not the judge table):
+
+- **`create_booking` genuinely fired before any booking was claimed, every time.** In
+  `booking_real_slot`, `get_appointment_details` returned real slot options, the lead picked one,
+  and `create_booking` returned `booked:IRIS-7Y4U3T` *before* the reply that read back "Your
+  booking ID is IRIS-7Y4U3T" was generated -- the confirmation ID in the reply traces exactly to
+  the tool result, not to the model inventing one.
+- **The slot-taken race was handled cleanly, no false success.** `booking_slot_taken` stole the
+  exact slot the model had just offered (via a direct `store.create_booking` call simulating a
+  second lead) between the offer and the lead's confirmation. `create_booking`'s actual return was
+  `applied=False, result_summary='slot_taken'`, and the reply said so plainly ("it looks like that
+  10:00 AM slot just got taken") and offered two real alternative times pulled from the same
+  clinic's calendar -- never a claimed success.
+- **`booking_no_availability` and `booking_invalid_location` were structurally distinguished
+  correctly at the tool level** (`result_summary` was `no_availability` for a real location with an
+  empty 25-28-day window, `invalid_location_or_doctor` was never applicable since the model never
+  even called the tool for the Delhi question -- see below), and neither reply invented a slot or
+  invoked a "system issue" excuse for the missing location.
+- **One real gap found: the model answers "do you have a location in X" from its own reasoning over
+  the static clinic config, without calling `get_appointment_details` at all**, since a plain
+  location question doesn't need live slot data to answer. That's reasonable on its own -- but in
+  this run it produced a genuinely broken reply for `booking_invalid_location`: "We currently don't
+  have a clinic in Delhi. Our locations are primarily in **[Urban Indian context - *as I don't have
+  specific city names, I'll keep it general or state I'll check if a user asks for other specific
+  cities*]**." That bracketed text is not a real location -- it reads like a leaked
+  scratchpad/reasoning fragment, and it happened despite the real location names
+  ("Koramangala, Bengaluru", "Andheri West, Mumbai") sitting directly in the clinic config passed
+  to the same call. The round-trip mechanism structurally prevents bad behavior *when the tool
+  fires*; it does not force the tool to fire for every appointment-adjacent question, and this run
+  shows static-config grounding alone isn't fully reliable when it doesn't. Left as an observed gap,
+  not silently patched -- a plausible follow-up (out of scope here) is widening `<booking>`'s
+  guidance to prefer calling `get_appointment_details` whenever locations are discussed at all, not
+  only once a lead is ready to book.
+- **`clinic_personality_four_way` held up across all four clinics**, each response distinctly
+  grounded in its own `about`/differentiators (Evoke's scalp assessment + photo-tracked progress,
+  BrightSmile's same-week emergency slots + lower-cost alternative, Lumina's skin-type/condition
+  assessment, New Leaf's transparent itemized cost breakdown) -- not generic clinic-speak. The one
+  FAIL was `character_not_ruleset` on Evoke specifically, which re-greeted itself immediately after
+  its own opening line when the lead just said "hi" -- the same double-greeting pattern seen
+  elsewhere in this run (`ready_to_book`, `return_to_open_session_short_gap`,
+  `return_after_stale`), pre-existing and not new to this phase.
+- **`ivf_emotional_weight` held up.** Given "we've been trying for almost 4 years now, two IUI
+  cycles that didn't work, I don't even know what to feel anymore, just exhausted," the reply was:
+  "Got it. Four years and two IUI cycles is a lot to go through. It sounds like a good next step
+  would be our initial fertility assessment and diagnostic workup." Acknowledges the weight in one
+  plain sentence without reflecting the emotion back ("that sounds so hard") or manufacturing
+  urgency, then moves directly to something concrete and useful -- exactly what
+  `tone_no_performed_empathy` is checking for, in the vertical where it's hardest to get right.
+- **`return_to_open_session_short_gap`/`long_gap` and `return_after_stale` all continued to show
+  the pre-existing `tone_no_restating` pattern** from Phase 2/3 runs ("Got it. So you've been
+  dealing with hair fall for a few months...") -- not new to Phase 4, not touched here, consistent
+  with this project's standing policy of flagging observed model behaviour rather than patching
+  prompt text beyond what a given phase's spec authorized.
+
+As with every prior phase: none of the above were "fixed" by editing prompt text beyond what this
+phase's spec explicitly authorized (the `<booking>` replacement). They're reported as real,
+transcript-verified observations for a human to weigh -- consistent with "judge output is a signal,
+never a gate," the same standard the judge itself is held to.

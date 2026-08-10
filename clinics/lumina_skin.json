@@ -1,0 +1,48 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "lumina_skin",
+  "clinic_name": "Lumina",
+  "category": "skin",
+  "about": "Skin is the one thing people never get to take a day off from -- it's in every mirror, every photo, every video call. We built our practice around that reality: less time chasing whatever's trending and more time figuring out what's actually going on with someone's specific skin, because the same redness or breakout can have completely different causes person to person, and treating the wrong one just wastes months.",
+  "differentiators": [
+    "Every treatment plan starts with a proper skin-type and condition assessment, not a menu you pick from",
+    "Board-certified dermatologists review every case personally, including straightforward ones",
+    "We tell you honestly when an in-office procedure isn't going to outperform a consistent at-home routine"
+  ],
+  "treatments": [
+    {
+      "name": "Acne & Breakout Management",
+      "description": "A structured treatment plan combining topical/oral options with periodic in-clinic peels or extractions, built around what's actually driving the breakouts (hormonal, bacterial, or otherwise).",
+      "sessions": "initial assessment, then monthly follow-ups for 3-6 months",
+      "safety_notes": "some purging or dryness in the first few weeks is common as skin adjusts.",
+      "price_range": "₹2,000-₹5,000 per follow-up visit (placeholder)",
+      "performed_by": "dermatologist"
+    },
+    {
+      "name": "Chemical Peel",
+      "description": "A controlled exfoliating solution applied to improve tone, texture, and pigmentation.",
+      "sessions": "typically a course of 4-6 sessions, 2-3 weeks apart",
+      "safety_notes": "redness and flaking for a few days afterward is normal; sun protection is essential during the course.",
+      "price_range": "₹3,000-₹7,000 per session (placeholder)",
+      "performed_by": "dermatologist or trained aesthetic physician"
+    },
+    {
+      "name": "Laser Pigmentation Treatment",
+      "description": "Targeted laser therapy to reduce dark spots, sun damage, or uneven pigmentation.",
+      "sessions": "usually 4-8 sessions spaced 3-4 weeks apart depending on severity",
+      "safety_notes": "temporary redness or darkening of treated spots before they fade is common; strict sun avoidance required between sessions.",
+      "price_range": "₹4,000-₹9,000 per session (placeholder)",
+      "performed_by": "dermatologist"
+    },
+    {
+      "name": "Anti-Aging Consultation & Treatment",
+      "description": "Assessment of fine lines, volume loss, and skin laxity, with options ranging from topical retinoids to in-office procedures.",
+      "sessions": "consultation first, treatment plan varies from there",
+      "safety_notes": "requires a full medical history review before any injectable or energy-based treatment.",
+      "price_range": "varies by treatment, confirmed after assessment (placeholder)",
+      "performed_by": "dermatologist"
+    }
+  ],
+  "locations": ["Bandra, Mumbai (placeholder)", "Indiranagar, Bengaluru (placeholder)"],
+  "financing_options": ["EMI available on treatment packages over ₹15,000", "Package pricing for multi-session courses"]
+}
