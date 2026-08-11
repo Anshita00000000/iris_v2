@@ -134,14 +134,20 @@ def _judge_schema():
     properties = {}
     for rubric_id, _ in RUBRIC:
         properties[rubric_id] = {
-            "type": "OBJECT",
+            "type": "object",
             "properties": {
-                "verdict": {"type": "STRING", "enum": ["PASS", "FAIL", "N/A"]},
-                "note": {"type": "STRING"},
+                "verdict": {"type": "string", "enum": ["PASS", "FAIL", "N/A"]},
+                "note": {"type": "string"},
             },
             "required": ["verdict", "note"],
+            "additionalProperties": False,
         }
-    return {"type": "OBJECT", "properties": properties, "required": RUBRIC_IDS}
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": RUBRIC_IDS,
+        "additionalProperties": False,
+    }
 
 
 def run_judge(scenario_id, clinic_configs, transcript, final_state, expect_note=None):
@@ -178,15 +184,13 @@ TRANSCRIPT:
 
 Return your verdict for every rubric item as JSON."""
 
-    response = engine._get_client().models.generate_content(
-        model=engine.MODEL_NAME,
-        contents=[{"role": "user", "parts": [{"text": judge_prompt}]}],
-        config={
-            "response_mime_type": "application/json",
-            "response_schema": _judge_schema(),
-        },
+    _, parsed = engine.generate_structured(
+        "You are a careful rubric judge. Return only JSON matching the schema.",
+        [{"role": "user", "content": judge_prompt}],
+        _judge_schema(),
+        "rubric_verdict",
     )
-    return json.loads(response.text)
+    return parsed
 
 
 def main():

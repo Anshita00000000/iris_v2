@@ -1,0 +1,40 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "test-clinic",
+  "clinic_name": "Test Clinic",
+  "category": "skin",
+  "about": "Built for internal demos across hair and skin, so the bar is clarity under messy questions. We don't pretend one protocol fits every lead — we name what we can see from their story, what needs a clinician, and what a sensible next step looks like without overselling.",
+  "differentiators": [
+    "Supports both hair_scalp and skin domains in one clinic for playground testing",
+    "Short answers first; detail only when the person asks",
+    "Every treatment mention includes when a consult is actually required"
+  ],
+  "treatments": [
+    {
+      "name": "Acne Assessment Consult",
+      "description": "Reviews breakout type, triggers, and prior routines to decide between medical and procedural paths.",
+      "sessions": "single consult, typically 20-30 minutes",
+      "safety_notes": "no peels or lasers are done in the first assessment unless planned separately.",
+      "price_range": "₹700-₹2,000 (placeholder)",
+      "performed_by": "dermatologist"
+    },
+    {
+      "name": "Chemical Peel",
+      "description": "Controlled exfoliation to improve texture, pigmentation, and mild acne marks.",
+      "sessions": "often a short series of 3-6 peels spaced a few weeks apart",
+      "safety_notes": "temporary redness and flaking for a few days is common; sun protection is essential.",
+      "price_range": "₹2,500-₹8,000 per session (placeholder)",
+      "performed_by": "dermatologist or trained aesthetician under supervision"
+    },
+    {
+      "name": "Hair & Scalp Consultation",
+      "description": "Maps thinning pattern and history when the lead's concern is hair rather than skin.",
+      "sessions": "single consult, typically 20-30 minutes",
+      "safety_notes": "diagnosis and prescriptions happen only after clinician review.",
+      "price_range": "₹500-₹1,500 (placeholder)",
+      "performed_by": "dermatologist or trichologist"
+    }
+  ],
+  "locations": ["HSR Layout, Bengaluru (placeholder)", "Bandra, Mumbai (placeholder)"],
+  "financing_options": ["Package discounts on peel series", "EMI on larger procedural plans"]
+}

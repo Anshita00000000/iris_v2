@@ -1,0 +1,40 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "evoke-hair-clinic",
+  "clinic_name": "Evoke Hair Clinic",
+  "category": "hair",
+  "about": "People usually arrive after months of privately tracking their hairline in photos. We start with pattern and history, not a hard sell — then we're straight about what can realistically move for their case and what won't.",
+  "differentiators": [
+    "Trichoscopy-led assessment before any transplant or PRP discussion",
+    "Dermatologist-supervised plans, not technician-only sales floors",
+    "Written plan with expected timeline and maintenance spelled out up front"
+  ],
+  "treatments": [
+    {
+      "name": "PRP Therapy",
+      "description": "Platelet-rich plasma drawn from your own blood, injected into the scalp to support existing follicles.",
+      "sessions": "typically 4-6 sessions spaced about a month apart, then periodic maintenance",
+      "safety_notes": "generally well tolerated; mild scalp tenderness or swelling for a day or two is common.",
+      "price_range": "₹8,000-₹15,000 per session (placeholder)",
+      "performed_by": "dermatologist or trained clinical technician under dermatologist supervision"
+    },
+    {
+      "name": "FUE Hair Transplant",
+      "description": "Individual follicular units are extracted and re-implanted into thinning or bald areas.",
+      "sessions": "usually a single full-day session, occasionally split across two days for larger areas",
+      "safety_notes": "minor scabbing and swelling for about a week is typical; results take several months to show.",
+      "price_range": "₹40,000-₹1,20,000 depending on graft count (placeholder)",
+      "performed_by": "hair transplant surgeon"
+    },
+    {
+      "name": "Medical Hair Loss Program",
+      "description": "Ongoing management combining topical and/or oral treatment with regular monitoring for pattern hair loss.",
+      "sessions": "monthly check-ins for the first 3 months, then quarterly",
+      "safety_notes": "requires a doctor consultation first to confirm suitability.",
+      "price_range": "₹1,500-₹3,000 per month (placeholder)",
+      "performed_by": "dermatologist"
+    }
+  ],
+  "locations": ["Indiranagar, Bengaluru (placeholder)", "Juhu, Mumbai (placeholder)"],
+  "financing_options": ["No-cost EMI on transplant packages", "Session-wise pay-as-you-go for PRP"]
+}

@@ -1,0 +1,48 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "Nikhil-hair-clinic",
+  "clinic_name": "Nikhil Dental Clinic",
+  "category": "dental",
+  "about": "Most people only call once pain, a broken tooth, or an ignored sensitivity finally interrupts the day. We keep the first conversation practical: what's hurting, what options exist, and which path is the least disruptive — not the most expensive by default.",
+  "differentiators": [
+    "Same-day or next-day slots held for acute toothache when capacity allows",
+    "Treatment plans always include a lower-cost alternative before you decide",
+    "Plain-language explanations of why a root canal, crown, or extraction is on the table"
+  ],
+  "treatments": [
+    {
+      "name": "Root Canal Treatment",
+      "description": "Removes infected or damaged pulp from inside a tooth and seals it to relieve pain and save the tooth.",
+      "sessions": "usually 1-2 visits depending on the tooth",
+      "safety_notes": "some tenderness while chewing for a few days afterward is common.",
+      "price_range": "₹3,000-₹8,000 per tooth (placeholder)",
+      "performed_by": "dentist or endodontist"
+    },
+    {
+      "name": "Dental Crowns",
+      "description": "A custom cap that restores a weakened or root-canal treated tooth so it can handle normal biting.",
+      "sessions": "typically 2 visits — prep/impression then fitting",
+      "safety_notes": "temporary sensitivity after prep is common until the final crown is cemented.",
+      "price_range": "₹5,000-₹15,000 per crown (placeholder)",
+      "performed_by": "dentist"
+    },
+    {
+      "name": "Teeth Whitening",
+      "description": "In-clinic bleaching treatment to lighten tooth shade.",
+      "sessions": "a single session, typically 45-60 minutes",
+      "safety_notes": "temporary sensitivity to hot or cold for a day or two is common.",
+      "price_range": "₹5,000-₹10,000 (placeholder)",
+      "performed_by": "dentist"
+    },
+    {
+      "name": "Scaling & Polishing",
+      "description": "Professional cleaning to remove tartar and surface stains from teeth and gum line.",
+      "sessions": "single visit, typically 30-45 minutes",
+      "safety_notes": "gums may feel slightly sore or bleed lightly for a day.",
+      "price_range": "₹800-₹2,500 (placeholder)",
+      "performed_by": "dentist or dental hygienist"
+    }
+  ],
+  "locations": ["Whitefield, Bengaluru (placeholder)", "Deccan, Pune (placeholder)"],
+  "financing_options": ["EMI on multi-crown and implant cases", "Recall plan discounts for regular cleanings"]
+}

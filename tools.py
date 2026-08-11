@@ -1,13 +1,10 @@
-"""The three tools the response engine can invoke, expressed as optional fields in a structured
-JSON response rather than Gemini's native function-calling.
+"""The four tools the response engine can invoke, expressed as optional fields in a structured
+JSON response rather than native function-calling.
 
-Why not native function calling: empirically, gemini-2.5-flash omits reply text entirely whenever
-it emits a native function call (confirmed with and without explicit prompting to include both) --
-finish_reason=STOP with a function_call part and no text part. That's incompatible with this
-product's requirements: exactly one model call per turn, and a spoken reply on every turn,
-including turns where a tool also fires. A JSON response schema with `reply` as a required field
-and each tool as an optional object field gets both reliably in one call, and is if anything a
-*more* mechanical way to enforce "the tool must actually fire, not just be described in prose" --
+Why not native function calling: the product needs exactly one model call per turn and a spoken
+reply on every turn, including turns where a tool also fires. A JSON response schema with `reply`
+as a required field and each tool as a nullable object field gets both reliably in one call, and
+is a mechanical way to enforce "the tool must actually fire, not just be described in prose" --
 see the SAFETY section of the prompt.
 
 Tool-call side effects mutate a conversation dict in place (see store.py for its shape); engine.py
@@ -25,66 +22,74 @@ TOOL_KEYS = [
     "end_conversation",
 ]
 
+# OpenAI structured-output schema (strict): every property listed in required; omit = null.
 RESPONSE_SCHEMA = {
-    "type": "OBJECT",
+    "type": "object",
     "properties": {
         "reply": {
-            "type": "STRING",
+            "type": "string",
             "description": "The conversational reply shown to the lead. Always required, even on turns where a tool below also fires.",
         },
         "flag_for_human_handoff": {
-            "type": "OBJECT",
-            "nullable": True,
+            "type": ["object", "null"],
             "description": (
                 "Set this to hand the conversation off to a human. Use for every emergency, "
                 "crisis, explicit request to speak to a person, or genuine clinical-judgment "
-                "question a consultation offer wouldn't resolve. Omit entirely if not handing off."
+                "question a consultation offer wouldn't resolve. Null if not handing off."
             ),
             "properties": {
-                "reason": {"type": "STRING", "enum": sorted(HANDOFF_REASONS)},
+                "reason": {"type": "string", "enum": sorted(HANDOFF_REASONS)},
             },
             "required": ["reason"],
+            "additionalProperties": False,
         },
         "capture_reason_to_query": {
-            "type": "OBJECT",
-            "nullable": True,
+            "type": ["object", "null"],
             "description": (
                 "Set once per conversation, the first time you have a meaningful sense of what "
-                "brought this lead here -- not on 'hi' or a one-word reply. Omit on every other "
+                "brought this lead here -- not on 'hi' or a one-word reply. Null on every other "
                 "turn; setting it again after the first time has no effect."
             ),
             "properties": {
-                "text": {"type": "STRING"},
+                "text": {"type": "string"},
             },
             "required": ["text"],
+            "additionalProperties": False,
         },
         "update_live_concern": {
-            "type": "OBJECT",
-            "nullable": True,
+            "type": ["object", "null"],
             "description": (
                 "Set when the current focus of the conversation shifts meaningfully. Overwritable; "
-                "may be set on more than one turn as the conversation develops. Omit if unchanged."
+                "may be set on more than one turn as the conversation develops. Null if unchanged."
             ),
             "properties": {
-                "text": {"type": "STRING"},
+                "text": {"type": "string"},
             },
             "required": ["text"],
+            "additionalProperties": False,
         },
         "end_conversation": {
-            "type": "OBJECT",
-            "nullable": True,
+            "type": ["object", "null"],
             "description": (
                 "Set only for the three real endings: booked, handed off to a human, or the lead "
                 "clearly said they're not interested. Going quiet or 'let me think about it' is "
-                "NOT an ending -- omit this for those."
+                "NOT an ending -- null for those."
             ),
             "properties": {
-                "reason": {"type": "STRING", "enum": sorted(END_REASONS)},
+                "reason": {"type": "string", "enum": sorted(END_REASONS)},
             },
             "required": ["reason"],
+            "additionalProperties": False,
         },
     },
-    "required": ["reply"],
+    "required": [
+        "reply",
+        "flag_for_human_handoff",
+        "capture_reason_to_query",
+        "update_live_concern",
+        "end_conversation",
+    ],
+    "additionalProperties": False,
 }
 
 

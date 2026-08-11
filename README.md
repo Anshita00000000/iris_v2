@@ -1,6 +1,6 @@
 # Iris -- Clinic Counsellor Chat Agent (Phase 1)
 
-A Gemini-powered conversational agent that plays a clinic counsellor for a single healthcare
+An OpenAI-powered conversational agent that plays a clinic counsellor for a single healthcare
 clinic, talking to inbound leads over WhatsApp-style chat. It helps a lead understand their
 concern and options, and guides them toward booking a consultation only when that's genuinely the
 right next step. It is not a salesperson.
@@ -18,10 +18,8 @@ re-engagement logic. Those are later phases.
   the last 30 messages as a safety net (not a compression system).
 - **Structured JSON output, not native function calling.** The model returns `{"reply": "...",
   <tool_name>: {...}, ...}` in a single call. See the comment at the top of `tools.py` for why:
-  empirically, Gemini omits reply text entirely whenever it emits a native function call, which is
-  incompatible with "always reply, one call per turn." A required `reply` field plus optional
-  tool-shaped fields gets both reliably in one call, and is at least as mechanically checkable as
-  a native function call for verifying a tool actually fired.
+  a required `reply` field plus nullable tool-shaped fields gets both reliably in one call, and is
+  at least as mechanically checkable as a native function call for verifying a tool actually fired.
 - **Four tools** (`tools.py`): `flag_for_human_handoff`, `capture_reason_to_query`,
   `update_live_concern`, `end_conversation`. `capture_reason_to_query` firing more than once is a
   no-op enforced in code, not left to the prompt.
@@ -49,7 +47,7 @@ re-engagement logic. Those are later phases.
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
-# edit .env and set GEMINI_API_KEY
+# edit .env and set OPENAI_API_KEY
 ```
 
 ## Running the Streamlit app
@@ -95,7 +93,7 @@ clinic-agnosticism is actually testable rather than one clinic relabelled twice.
 
 ## Known Phase 1 observations (from a real verification run)
 
-These are from an actual `python rubric.py` run against `gemini-2.5-flash`, not hypothetical:
+These are from an actual verification run against the model, not hypothetical:
 
 - **Emergency and explicit-human-request handoffs correctly call `flag_for_human_handoff`** with
   the right reason in every observed run -- verified against the raw tool-call record, not the

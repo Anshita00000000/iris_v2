@@ -1,8 +1,8 @@
-"""The response engine: one Gemini call per turn, tool execution, persistence, and logging.
+"""The response engine: one OpenAI call per turn, tool execution, persistence, and logging.
 
 Deliberately not a framework -- this is the entire orchestration loop. A turn is: load the
-conversation, build the system prompt + capped history, make exactly one generate_content call
-with the three tools enabled, apply any tool calls to conversation state, persist, log, return.
+conversation, build the system prompt + capped history, make exactly one chat completion call
+with structured JSON output, apply any tool calls to conversation state, persist, log, return.
 """
 import json
 import os
@@ -10,8 +10,7 @@ import uuid
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
-from google import genai
-from google.genai import types
+from openai import OpenAI
 
 import config
 import prompt as prompt_mod
@@ -20,7 +19,7 @@ import tools
 
 load_dotenv()
 
-MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL_NAME = os.environ.get("OPENAI_MODEL", "gpt-4.1-mini")
 MAX_HISTORY_MESSAGES = 30  # safety net against unbounded context growth, not a compression system
 LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
 LOG_PATH = os.path.join(LOG_DIR, "turns.jsonl")
@@ -31,19 +30,19 @@ _client = None
 def _get_client():
     global _client
     if _client is None:
-        api_key = os.environ.get("GEMINI_API_KEY")
+        api_key = os.environ.get("OPENAI_API_KEY")
         if not api_key:
-            raise RuntimeError("GEMINI_API_KEY is not set (see .env.example)")
-        _client = genai.Client(api_key=api_key)
+            raise RuntimeError("OPENAI_API_KEY is not set (see .env.example)")
+        _client = OpenAI(api_key=api_key)
     return _client
 
 
-def _to_content(message):
-    role = "model" if message["role"] == "assistant" else "user"
-    return types.Content(role=role, parts=[types.Part(text=message["text"])])
+def _to_message(message):
+    role = "assistant" if message["role"] == "assistant" else "user"
+    return {"role": role, "content": message["text"]}
 
 
-def _log_turn(lead_id, clinic_id, system_prompt, contents_sent, response, reply_text, tool_calls):
+def _log_turn(lead_id, clinic_id, system_prompt, messages_sent, response, reply_text, tool_calls):
     os.makedirs(LOG_DIR, exist_ok=True)
     try:
         raw_response = response.model_dump(mode="json")
@@ -57,8 +56,9 @@ def _log_turn(lead_id, clinic_id, system_prompt, contents_sent, response, reply_
         "model": MODEL_NAME,
         "system_prompt": system_prompt,
         "history_sent": [
-            {"role": c.role, "text": "".join(p.text or "" for p in c.parts)}
-            for c in contents_sent
+            {"role": m["role"], "text": m["content"]}
+            for m in messages_sent
+            if m["role"] != "system"
         ],
         "reply_text": reply_text,
         "tool_calls": tool_calls,
@@ -66,6 +66,26 @@ def _log_turn(lead_id, clinic_id, system_prompt, contents_sent, response, reply_
     }
     with open(LOG_PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def generate_structured(system_prompt, user_messages, response_schema, schema_name):
+    """One chat completion with JSON schema response format. user_messages are OpenAI message
+    dicts (role/content) excluding the system message."""
+    messages = [{"role": "system", "content": system_prompt}, *user_messages]
+    response = _get_client().chat.completions.create(
+        model=MODEL_NAME,
+        messages=messages,
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": schema_name,
+                "strict": True,
+                "schema": response_schema,
+            },
+        },
+    )
+    content = response.choices[0].message.content or "{}"
+    return response, json.loads(content)
 
 
 def send_turn(lead_id, clinic_id, user_text=None, db_path=None):
@@ -86,30 +106,25 @@ def send_turn(lead_id, clinic_id, user_text=None, db_path=None):
         system_prompt = prompt_mod.build_system_prompt(clinic_config, is_first_turn=is_opening)
 
         history = conversation["messages"][-MAX_HISTORY_MESSAGES:]
-        contents = [_to_content(m) for m in history]
-        if not contents:
-            # Opening turn: no real messages exist yet, but the API requires non-empty `contents`.
+        messages = [_to_message(m) for m in history]
+        if not messages:
+            # Opening turn: no real messages exist yet, but the API requires a non-empty user turn.
             # This synthetic trigger turn is never persisted as part of the conversation.
-            contents = [types.Content(role="user", parts=[types.Part(text="(begin conversation)")])]
+            messages = [{"role": "user", "content": "(begin conversation)"}]
 
-        response = _get_client().models.generate_content(
-            model=MODEL_NAME,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                response_mime_type="application/json",
-                response_schema=tools.RESPONSE_SCHEMA,
-            ),
+        response, parsed = generate_structured(
+            system_prompt,
+            messages,
+            tools.RESPONSE_SCHEMA,
+            "counsellor_turn",
         )
-
-        parsed = json.loads(response.text) if response.text else {}
         reply_text = (parsed.get("reply") or "").strip()
         tool_calls = tools.apply_tool_calls(parsed, conversation)
 
         store.append_message(conversation, "assistant", reply_text)
         store.save_conversation(conn, conversation)
 
-        _log_turn(lead_id, clinic_id, system_prompt, contents, response, reply_text, tool_calls)
+        _log_turn(lead_id, clinic_id, system_prompt, messages, response, reply_text, tool_calls)
 
         return {"reply": reply_text, "tool_calls": tool_calls, "conversation": conversation}
     finally:

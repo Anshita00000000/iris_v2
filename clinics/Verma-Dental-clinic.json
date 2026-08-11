@@ -1,0 +1,48 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "Verma-Dental-clinic",
+  "clinic_name": "Verma Dental Clinic",
+  "category": "dental",
+  "about": "Family dental care for urban patients who want straight answers on cost and timing. Whether it's a checkup, a cracked molar, or missing teeth, we explain tradeoffs in plain terms and keep the path to booking short once the person is ready.",
+  "differentiators": [
+    "Transparent indicative ranges shared before any work is booked",
+    "In-house digital impressions for faster crown and aligner turnaround",
+    "Dedicated emergency window each weekday morning for acute pain"
+  ],
+  "treatments": [
+    {
+      "name": "Dental Implants",
+      "description": "A titanium post placed in the jaw to anchor a replacement tooth where one is missing.",
+      "sessions": "placement visit, then a healing period of a few months before the crown is fitted",
+      "safety_notes": "requires sufficient jawbone density, confirmed on X-ray beforehand.",
+      "price_range": "₹25,000-₹45,000 per implant (placeholder)",
+      "performed_by": "oral surgeon or implantologist"
+    },
+    {
+      "name": "Clear Aligners",
+      "description": "A series of custom, removable trays that gradually shift teeth into alignment.",
+      "sessions": "a new tray roughly every 1-2 weeks over several months, with periodic check-ins",
+      "safety_notes": "needs to be worn 20+ hours a day to stay on track.",
+      "price_range": "₹60,000-₹1,50,000 for a full course (placeholder)",
+      "performed_by": "orthodontist"
+    },
+    {
+      "name": "Root Canal Treatment",
+      "description": "Removes infected or damaged pulp from inside a tooth and seals it to relieve pain and save the tooth.",
+      "sessions": "usually 1-2 visits depending on the tooth",
+      "safety_notes": "some tenderness while chewing for a few days afterward is common.",
+      "price_range": "₹3,000-₹8,000 per tooth (placeholder)",
+      "performed_by": "dentist or endodontist"
+    },
+    {
+      "name": "Pediatric Checkup",
+      "description": "Routine exam and cleaning focused on kids' teeth, habits, and early cavity risk.",
+      "sessions": "single visit every 6 months recommended",
+      "safety_notes": "X-rays only when clinically useful; parents stay in the room if the child prefers.",
+      "price_range": "₹800-₹2,000 (placeholder)",
+      "performed_by": "dentist"
+    }
+  ],
+  "locations": ["Saket, Delhi (placeholder)", "Baner, Pune (placeholder)"],
+  "financing_options": ["EMI available on implants and aligners", "Family checkup packages for siblings"]
+}

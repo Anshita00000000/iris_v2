@@ -1,0 +1,40 @@
+{
+  "_placeholder_data": "All names, prices, and locations below are invented for demo purposes only.",
+  "clinic_id": "default",
+  "clinic_name": "Default Clinic",
+  "category": "hair",
+  "about": "This is the fallback clinic used when a lead isn't mapped to a named brand yet. The job is still the same: understand what they're noticing with their hair or scalp, explain options in plain language, and only push a consult when it actually helps them decide.",
+  "differentiators": [
+    "Assessment-first plans instead of jumping straight to a procedure",
+    "Clear next step every turn — no brochure dumps",
+    "Honest about what we don't know yet until a clinician reviews"
+  ],
+  "treatments": [
+    {
+      "name": "Hair & Scalp Consultation",
+      "description": "A structured first visit to map pattern, history, and likely options before any treatment starts.",
+      "sessions": "single consult, typically 20-30 minutes",
+      "safety_notes": "no procedure is performed in the consult itself.",
+      "price_range": "₹500-₹1,500 (placeholder)",
+      "performed_by": "dermatologist or trichologist"
+    },
+    {
+      "name": "PRP Therapy",
+      "description": "Platelet-rich plasma injected into the scalp to support existing follicles.",
+      "sessions": "typically 4-6 sessions spaced about a month apart",
+      "safety_notes": "mild scalp tenderness for a day or two is common.",
+      "price_range": "₹8,000-₹15,000 per session (placeholder)",
+      "performed_by": "dermatologist or trained clinical technician"
+    },
+    {
+      "name": "Medical Hair Loss Program",
+      "description": "Ongoing topical and/or oral management with scheduled reviews for pattern hair loss.",
+      "sessions": "monthly for the first 3 months, then quarterly",
+      "safety_notes": "requires a doctor consult first to confirm suitability.",
+      "price_range": "₹1,500-₹3,000 per month (placeholder)",
+      "performed_by": "dermatologist"
+    }
+  ],
+  "locations": ["Online / pan-India (placeholder)", "Koramangala, Bengaluru (placeholder)"],
+  "financing_options": ["Pay-per-session for PRP", "Consultation fee adjustable against first treatment package"]
+}
