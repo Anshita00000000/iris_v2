@@ -4,7 +4,28 @@ The template below is the prompt text used as-is. The <opening> block is not par
 template -- it's only appended on the first turn (see build_system_prompt), the same way the
 original prompt handled it: on later turns "they haven't said anything yet" would be false and
 would confuse the model into re-greeting mid-conversation.
+
+Phase 2 adds two more conditional blocks, following that same append-only-when-relevant pattern:
+<reengage_open> (only when the gap since the lead's last message exceeds
+REENGAGE_ACKNOWLEDGE_THRESHOLD, checked by engine.py) and <earlier_contact> + <reengage_new>
+(always together, only on a brand new session for a returning lead).
+
+Phase 3 adds one appended conditional block (<followup_brief> + <followup>, together, only when
+generating a follow-up -- see followup.py) plus one line appended to the existing <tool_usage>
+list for the new schedule_followup_at tool. Nothing else in the template changes.
+
+Phase 4 replaces <booking> entirely (real appointment tools now exist -- the old "no live
+calendar" text would actively cause the agent to deflect despite having real slots) and appends
+two more <tool_usage> lines for get_appointment_details/create_booking.
+
+PROMPT_VERSION: bumped manually whenever this file's prompt TEXT changes (not when Python code
+around it changes). Stamped on every session at creation (see routing.py) so judge results can be
+attributed to a specific prompt version -- without this, a before/after comparison after any future
+prompt edit is meaningless, since you can't tell which sessions ran under which text. Small to add
+now, genuinely painful to retrofit once judged sessions exist without it.
 """
+
+PROMPT_VERSION = "4.0.0"
 
 _TEMPLATE = """<system_prompt>
 
@@ -53,13 +74,34 @@ If their own message clearly shows they're ready to skip ahead—they ask direct
 </conversation_flow>
 
 <booking>
-There's no live calendar you can see, so you cannot offer or confirm specific slots. Once someone clearly wants to go ahead: get their name, the best number to reach them on, and which location suits them, then tell them plainly that the clinic team will confirm the exact time. Read the details back once. Don't invent availability and don't promise a specific slot. "Our team will confirm the time with you" is a completely normal thing to say.
+Once someone clearly wants to go ahead, you can see real availability -- use
+get_appointment_details to look it up rather than asking them to wait for the team.
+
+Confirm which location suits them, then offer two or three specific times rather than an open
+"when works for you?" -- a concrete choice is easier to answer. Once they pick one, confirm their
+name and the best number, then call create_booking.
+
+A booking only exists once create_booking has actually returned a confirmation ID. Never tell
+someone they're booked before that -- if the tool fails or the slot was just taken, say so plainly
+and offer what's actually still open. If they ask about a location this clinic doesn't have, say
+that directly; it's a normal thing to say and never a reason to blame a system issue.
+
+Once it's confirmed, read the details back once in a single line -- location, day, time, doctor,
+and the confirmation ID.
 </booking>
 
 <tool_usage>
 - capture_reason_to_query: Call this ONCE per conversation as soon as you have a meaningful sense of what actually brought this person here (not just "hi"). Provide a short plain description in their own terms.
 - update_live_concern: If what they're focused on shifts meaningfully later in the conversation, call this with the current focus. Can be called multiple times.
 - end_conversation: A conversation is genuinely over in exactly three cases: they've booked, you've handed them to a human, or they've clearly said they're not interested. In those cases close warmly and briefly, and call this tool with the matching reason. Anything short of that ("let me think about it") is still open—do not call this tool.
+- schedule_followup_at: If they tell you when to get back to them ("reach me in 2 days", "check back
+  next week"), call this with that time and what they actually said. Don't infer this from vague
+  language like "let me think about it" -- only call it when they've genuinely named a time.
+- get_appointment_details: Call this to see real availability, locations, and doctors before
+  discussing any of them as fact -- never guess or recite from memory. Use it once you know roughly
+  what the lead wants (a location, a rough timeframe), not on every single message.
+- create_booking: Call this only once the lead has picked a specific slot you actually offered them
+  and given their name and phone number. This is what makes a booking real -- see <booking> above.
 </tool_usage>
 
 <tone_and_style>
@@ -98,6 +140,47 @@ _OPENING_ADDENDUM = """
 This person has just arrived from an ad, form, or enquiry—they haven't said anything yet. Open the conversation: greet them, say which clinic you're from, and ask openly what brought them here. Don't presume a specific concern, don't ask a leading or closed question, and keep it to a line or two.
 </opening>"""
 
+_REENGAGE_OPEN_ADDENDUM = """
+
+<reengage_open>
+It's been a while since this person last messaged you. Everything they've already told you is in
+the conversation above -- don't re-ask any of it, and don't greet them like a new lead. A brief,
+natural acknowledgment of the gap fits here if it comes easily, but don't make a thing of it; often
+it's better to just pick up where things left off.
+</reengage_open>"""
+
+_EARLIER_CONTACT_BLOCK = """
+
+<earlier_contact>
+{context}
+</earlier_contact>"""
+
+_REENGAGE_NEW_ADDENDUM = """
+
+<reengage_new>
+This person has contacted the clinic before -- what they discussed previously is summarised above.
+This is a NEW enquiry, though, so treat it as its own thing: don't assume it's about the earlier
+concern, and don't open by asking how the previous one went. If the earlier history turns out to be
+relevant, use it naturally; otherwise let them tell you what's going on this time.
+</reengage_new>"""
+
+_FOLLOWUP_BLOCK = """
+
+<followup_brief>
+{brief}
+</followup_brief>
+
+<followup>
+This person went quiet after your last message, and you're checking in -- not chasing. Keep it to a
+line or two. Reference something specific from what they actually said rather than sending a generic
+nudge; "just checking in!" is exactly what makes a message feel automated. If they said they'd think
+about it or check with someone, that's what you're gently following up on. Don't repeat what you
+already said, don't add pressure, and don't manufacture a reason to be messaging.
+
+If a previous follow-up has already been sent (it's in your history above), this one needs to say
+something different -- and be lighter, not more insistent.
+</followup>"""
+
 _CLOSING_TAG = "\n\n</system_prompt>"
 
 
@@ -115,11 +198,32 @@ def _format_treatments(treatments):
     return "\n\n".join(blocks)
 
 
-def build_system_prompt(clinic_config, is_first_turn):
-    """clinic_config is a dict loaded from clinics/<id>.json. is_first_turn=True inserts the
-    <opening> block (before the closing </system_prompt> tag), used only when the agent is about
-    to greet a lead who hasn't said anything yet -- on later turns that block would be describing
-    a false premise, so it's omitted rather than left in permanently."""
+# NOTE TO IMPLEMENTER (the <booking> paragraph starting "A booking only exists..."): this exists
+# because live testing showed the model claiming a booking was made when create_booking had not
+# actually been called, and separately inventing a "system lag" excuse when a requested location
+# didn't exist. Both failure modes are now also structurally prevented (see engine.py's round-trip
+# call and appointments.py) rather than relying on this paragraph alone -- but keep it explicit
+# regardless; the prompt should not depend on the reader already knowing the code enforces it too.
+def build_system_prompt(
+    clinic_config,
+    is_first_turn=False,
+    reengage_gap_note=False,
+    reengage_new_context=None,
+    followup_brief=None,
+):
+    """clinic_config is a dict loaded from clinics/<id>.json.
+
+    The four conditional blocks are mutually exclusive by construction:
+    - is_first_turn=True: OPEN's proactive greeting (Phase 1 behaviour, unchanged).
+    - reengage_gap_note=True: REENGAGE_OPEN, and only once the gap since the lead's last message
+      exceeds REENGAGE_ACKNOWLEDGE_THRESHOLD (engine.py decides that, not this function).
+    - reengage_new_context is not None: REENGAGE_NEW. The string is the assembled "earlier
+      contact" block (may be empty if no prior session had anything to summarize); the
+      <reengage_new> instruction block is always appended in this case regardless.
+    - followup_brief is not None: generating a follow-up (followup.py), not responding to an
+      inbound message at all -- routing.py's OPEN/REENGAGE_OPEN/REENGAGE_NEW states don't apply
+      here since a follow-up only ever fires on an already-open, non-stale session.
+    """
     prompt = _TEMPLATE.format(
         clinic_name=clinic_config["clinic_name"],
         clinic_about=clinic_config["about"],
@@ -128,4 +232,12 @@ def build_system_prompt(clinic_config, is_first_turn):
     )
     if is_first_turn:
         prompt += _OPENING_ADDENDUM
+    elif reengage_new_context is not None:
+        if reengage_new_context:
+            prompt += _EARLIER_CONTACT_BLOCK.format(context=reengage_new_context)
+        prompt += _REENGAGE_NEW_ADDENDUM
+    elif reengage_gap_note:
+        prompt += _REENGAGE_OPEN_ADDENDUM
+    elif followup_brief is not None:
+        prompt += _FOLLOWUP_BLOCK.format(brief=followup_brief)
     return prompt + _CLOSING_TAG
